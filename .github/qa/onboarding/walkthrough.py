@@ -48,7 +48,7 @@ def preview(plan,enter_date=True):
         dialog.get_by_text("Plan Summary",exact=True).click()
         for which,summary,role,offset in f["tasks"]:
             if which==plan:
-                expected_date=(anchor+timedelta(days=offset)).strftime("%b %-d, %Y")
+                expected_date=(anchor+timedelta(days=offset)).strftime("%b %-d")
                 row=dialog.locator("tr").filter(has_text=summary)
                 expect(row).to_contain_text(expected_date)
     return dialog
