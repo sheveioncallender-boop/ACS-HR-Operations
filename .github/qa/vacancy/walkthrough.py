@@ -94,9 +94,6 @@ with sync_playwright() as pw:
         assert control_id, "Publication label must reference a control"
         switch = officer.locator(f"[id='{control_id}']")
         switch.click()
-        save = officer.locator(".o_form_button_save:visible")
-        if save.count():
-            save.click()
         deadline = monotonic() + 20
         while not read_state(officer)["is_published"] and monotonic() < deadline:
             sleep(0.2)
