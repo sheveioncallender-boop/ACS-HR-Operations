@@ -33,7 +33,8 @@ class TestVacancyApproval(TransactionCase):
             job.write({"is_published": True})
         job.with_user(self.reviewer).action_acs_return()
         self.assertEqual(job.acs_request_state, "returned")
-        self.assertFalse(activity.exists())
+        self.assertFalse(activity.active)
+        self.assertIn("returned for revision", activity.feedback)
         job.acs_reason = "Cover the approved operations desk shifts."
         job.action_acs_submit()
         job.with_user(self.reviewer).action_acs_approve()
