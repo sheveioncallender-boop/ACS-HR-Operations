@@ -57,6 +57,17 @@ class TestEmployeeAdmin(TransactionCase):
         self.assertFalse(self.employee.activity_ids)
         self.assertEqual(self.version.acs_probation_notice_date, self.today)
 
+    def test_native_contract_alert_and_dashboard_use_the_company_window(self):
+        self.employee.company_id.contract_expiration_notice_period = 12
+        self.employee.write({"contract_date_start": self.today - timedelta(days=30),
+                             "contract_date_end": self.today + timedelta(days=12)})
+        self.env["hr.employee"].notify_expiring_contract_work_permit()
+        native = self.employee.activity_ids.filtered(lambda a: a.user_id == self.hr)
+        self.assertEqual(len(native), 1)
+        self.assertEqual(native.date_deadline, self.employee.contract_date_end)
+        queue = self.env.ref("acs_employee_admin.contracts_ending").with_user(self.hr)
+        self.assertIn(self.employee.id, self.env["hr.employee"].search(queue.action_open_records()["domain"]).ids)
+
     def test_invalid_schedule_rejected(self):
         with self.assertRaises(ValidationError), self.env.cr.savepoint():
             self.version.acs_probation_notice_date = self.version.trial_date_end + timedelta(days=1)

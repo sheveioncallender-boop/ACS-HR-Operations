@@ -26,7 +26,7 @@ class HrAppraisal(models.Model):
     def action_acs_acknowledge(self):
         self.ensure_one()
         self.check_access("read")
-        if self.employee_id.user_id != self.env.user:
+        if self.employee_user_id != self.env.user:
             raise AccessError(_("Only the employee under review can acknowledge this appraisal."))
         if self.state != "3_done" or not self.manager_feedback_published:
             raise UserError(_("The appraisal must be complete and the manager's feedback shared."))

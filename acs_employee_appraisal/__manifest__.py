@@ -1,6 +1,6 @@
 {
     "name": "ACS Employee Appraisal Acknowledgement",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "summary": "Employee acknowledgement on completed Odoo Enterprise appraisals",
     "author": "Spxcorp Limited",
     "license": "Other proprietary",

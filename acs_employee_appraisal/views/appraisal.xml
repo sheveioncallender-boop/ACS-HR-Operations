@@ -18,6 +18,7 @@
     </record>
     <record id="ack_list" model="ir.ui.view">
         <field name="name">acs.hr.appraisal.acknowledgement.list</field>
+        <field name="priority">999</field>
         <field name="model">hr.appraisal</field>
         <field name="arch" type="xml">
             <list create="0" default_order="date_close desc">
