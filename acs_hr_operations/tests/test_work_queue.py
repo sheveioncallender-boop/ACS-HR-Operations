@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import new_test_user
@@ -42,6 +43,35 @@ class TestWorkQueue(TransactionCase):
     def test_employee_cannot_change_a_queue_definition(self):
         with self.assertRaises(AccessError):
             self.queue.with_user(self.employee).write({"domain": "[]"})
+
+    def test_record_rules_apply_to_the_count(self):
+        contact = self.env["res.partner"].create({"name": "ACS isolated record"})
+        self.queue.domain = "[('id', '=', %d)]" % contact.id
+        self.env["ir.rule"].create({
+            "name": "Hide the QA contact",
+            "model_id": self.env.ref("base.model_res_partner").id,
+            "domain_force": "[('id', '!=', %d)]" % contact.id,
+        })
+        queue = self.queue.with_user(self.employee)
+        self.assertEqual(queue.record_count, 0)
+        action = queue.action_open_records()
+        self.assertFalse(queue.env[action["res_model"]].search(action["domain"]))
+
+    def test_changing_current_company_changes_the_same_employees_queue(self):
+        company_a = self.employee.company_id
+        company_b = self.env["res.company"].create({"name": "ACS test company B"})
+        self.employee.company_ids = [Command.link(company_b.id)]
+        first, second = self.env["res.partner"].create([
+            {"name": "ACS test contact A", "company_id": company_a.id},
+            {"name": "ACS test contact B", "company_id": company_b.id},
+        ])
+        self.queue.domain = "[('id', 'in', %s), ('company_id', '=', company_id)]" % [first.id, second.id]
+        for current, other, contact in [(company_a, company_b, first), (company_b, company_a, second)]:
+            with self.subTest(company=current.name):
+                queue = self.queue.with_user(self.employee).with_context(allowed_company_ids=[current.id, other.id])
+                action = queue.action_open_records()
+                self.assertEqual(queue.record_count, 1)
+                self.assertEqual(queue.env[action["res_model"]].search(action["domain"]).ids, [contact.id])
 
     def test_installed_integrations_resolve_to_their_native_views(self):
         for queue in self.env["acs.work.queue"].search([("id", "!=", self.queue.id)]):

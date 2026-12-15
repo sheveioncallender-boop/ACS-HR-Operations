@@ -1,0 +1,40 @@
+name: Odoo 19 module tests
+
+on:
+  push:
+    branches: ["19.0"]
+  pull_request:
+    branches: ["19.0"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  work-queues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start an isolated PostgreSQL database
+        run: |
+          docker network create acs-qa
+          docker run -d --name acs-postgres --network acs-qa \
+            -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD=ephemeral_qa \
+            -e POSTGRES_DB=postgres postgres:16
+          for attempt in {1..60}; do
+            if docker exec acs-postgres pg_isready -U odoo; then break; fi
+            sleep 2
+          done
+          docker exec acs-postgres createdb -U odoo acs_qa
+      - name: Install the add-ons and run the ACS tests
+        shell: bash
+        run: |
+          set -eo pipefail
+          docker run --rm --network acs-qa -e HOST=acs-postgres \
+            -e USER=odoo -e PASSWORD=ephemeral_qa \
+            -v "$GITHUB_WORKSPACE:/mnt/extra-addons:ro" odoo:19.0 \
+            odoo -d acs_qa --without-demo=all --stop-after-init \
+            -i acs_hr_operations,acs_time_off,acs_recruitment,acs_inventory \
+            --test-tags /acs_hr_operations 2>&1 | tee "$RUNNER_TEMP/acs-test.log"
+          grep -E '0 failed, 0 error\(s\) of [1-9][0-9]* tests' "$RUNNER_TEMP/acs-test.log"
