@@ -1,0 +1,52 @@
+<odoo>
+    <record id="appraisal_ack_form" model="ir.ui.view">
+        <field name="name">hr.appraisal.form.acs.acknowledgement</field>
+        <field name="model">hr.appraisal</field>
+        <field name="inherit_id" ref="hr_appraisal.view_hr_appraisal_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_acs_acknowledge" type="object" string="Acknowledge review"
+                        class="btn-primary"
+                        invisible="state != '3_done' or uid != employee_user_id or not manager_feedback_published or acs_acknowledged_at"
+                        confirm="Confirm that you have read the completed appraisal?"/>
+            </xpath>
+            <xpath expr="//field[@name='next_appraisal_date']" position="after">
+                <field name="acs_acknowledged_at" invisible="state != '3_done'"/>
+                <field name="acs_acknowledged_by" invisible="not acs_acknowledged_at"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="ack_list" model="ir.ui.view">
+        <field name="name">acs.hr.appraisal.acknowledgement.list</field>
+        <field name="model">hr.appraisal</field>
+        <field name="arch" type="xml">
+            <list create="0" default_order="date_close desc">
+                <field name="employee_id"/>
+                <field name="date_close"/>
+                <field name="state"/>
+                <field name="acs_acknowledged_at"/>
+                <field name="acs_acknowledged_by"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ack" model="ir.actions.act_window">
+        <field name="name">Appraisal acknowledgements</field>
+        <field name="res_model">hr.appraisal</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="ack_list"/>
+    </record>
+    <record id="my_ack" model="acs.work.queue">
+        <field name="name">My reviews to acknowledge</field>
+        <field name="sequence">15</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="action_xmlid">acs_employee_appraisal.action_ack</field>
+        <field name="domain">[('company_id', '=', company_id), ('employee_id.user_id', '=', uid), ('state', '=', '3_done'), ('manager_feedback_published', '=', True), ('acs_acknowledged_at', '=', False)]</field>
+    </record>
+    <record id="completed_reviews" model="acs.work.queue">
+        <field name="name">Completed employee reviews</field>
+        <field name="sequence">42</field>
+        <field name="group_id" ref="hr.group_hr_manager"/>
+        <field name="action_xmlid">acs_employee_appraisal.action_ack</field>
+        <field name="domain">[('company_id', '=', company_id), ('state', '=', '3_done')]</field>
+    </record>
+</odoo>
