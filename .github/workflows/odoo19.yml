@@ -23,7 +23,7 @@ jobs:
             -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD=ephemeral_qa \
             -e POSTGRES_DB=postgres postgres:16
           for attempt in {1..60}; do
-            if docker exec acs-postgres pg_isready -U odoo; then break; fi
+            if docker exec acs-postgres pg_isready -h 127.0.0.1 -U odoo; then break; fi
             sleep 2
           done
           docker exec acs-postgres createdb -U odoo acs_qa
