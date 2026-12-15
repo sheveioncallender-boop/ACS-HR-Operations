@@ -6,7 +6,7 @@ class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
     acs_probation_notice_date = fields.Date(
-        related="version_id.acs_probation_notice_date", readonly=False,
+        related="version_id.acs_probation_notice_date", readonly=False, inherited=True,
         groups="hr.group_hr_manager",
     )
 

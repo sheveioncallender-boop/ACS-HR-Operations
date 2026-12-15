@@ -21,6 +21,15 @@ class TestEmployeeAdmin(TransactionCase):
     def run_reminders(self):
         self.env["hr.version"]._cron_acs_probation()
 
+    def test_employee_form_saves_both_dates_in_one_write(self):
+        self.version.trial_date_end = False
+        self.employee.with_user(self.hr).write({
+            "trial_date_end": self.today + timedelta(days=14),
+            "acs_probation_notice_date": self.today,
+        })
+        self.assertEqual(self.version.acs_probation_notice_date, self.today)
+        self.assertEqual(self.version.trial_date_end, self.today + timedelta(days=14))
+
     def test_schedule_repeat_reschedule_and_complete(self):
         self.version.acs_probation_notice_date = self.today
         self.run_reminders()
