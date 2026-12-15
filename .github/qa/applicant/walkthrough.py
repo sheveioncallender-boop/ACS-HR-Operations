@@ -48,6 +48,7 @@ def run(browser, staff, code):
         page.locator("a[href*='/jobs/apply/']").first.click()
         expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
         expect(page.locator("html")).to_have_attribute("lang", code.replace("_", "-"))
+        expect(page.locator(".o_files_zone")).to_have_count(2, timeout=25000)
         who = "QA Applicant " + code[:2].upper()
         email = code[:2] + "@example.test"
         page.locator("#acs_name").fill(who)
@@ -68,7 +69,7 @@ def run(browser, staff, code):
         if code == "en_US":
             upload("acs_cv", "invalid.pdf", b"invalid file submitted for validation")
             submit_button.click()
-            expect(page.locator("#s_website_form_result")).to_contain_text("Check the file format")
+            expect(page.get_by_text("Check the file format and attach the document again.", exact=False).last).to_be_visible(timeout=15000)
             assert not read(staff, "hr.applicant", "search_count", [[["email_from", "=", email]]])
             upload("acs_cv", cv_name, cv)
         page.locator("form[data-model_name='hr.applicant']").screenshot(path=OUT/f"form-{code}.png")
@@ -108,6 +109,7 @@ def run(browser, staff, code):
     except Exception:
         page.screenshot(path=OUT / f"debug-public-{code}.png")
         staff.screenshot(path=OUT / "debug-staff.png")
+        print("Form state", page.locator("form input,form textarea").evaluate_all("(els) => els.map(e=>[e.name,e.type,e.validity.valid,e.disabled,e.type==='file'?e.files.length:e.value.length])"), flush=True)
         print("Page", page.url, page.locator("body").inner_text()[:2500], flush=True)
         raise
     finally:
@@ -119,5 +121,17 @@ with sync_playwright() as pw:
     session = rpc(staff, "/web/session/authenticate", {"db": "acs_vacancy_qa", "login": fixture["logins"]["requester"], "password": os.environ["QA_PASSWORD"]})
     assert session["uid"] == fixture["actors"]["requester"]
     results = [run(browser, staff, code) for code in specimens]
+    # Leave a valid form open while the recruiter closes the vacancy.
+    visitor = browser.new_context().new_page()
+    visitor.goto(BASE + "/jobs")
+    visitor.get_by_role("heading", name=specimens["en_US"][0], exact=True).click()
+    visitor.locator("a[href*='/jobs/apply/']").first.click()
+    stale_key = visitor.locator("[name=acs_submission_key]").input_value()
+    read(staff, "hr.job", "website_publish_button", [[fixture["job"]]])
+    stale = visitor.request.post(BASE + "/website/form/hr.applicant", multipart={
+        "job_id": str(fixture["job"]), "acs_lang": "en_US", "acs_submission_key": stale_key,
+    }).json()
+    assert "no longer accepting applications" in stale.get("error", ""), stale
+    assert read(staff, "hr.applicant", "search_count", [[["job_id", "=", fixture["job"]]]]) == 3
     (OUT / "applications.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
     browser.close()

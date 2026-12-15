@@ -14,7 +14,7 @@ from odoo.http import request
 from odoo.tools import email_normalize
 
 
-MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_FILE_BYTES = 10_000_000
 MAX_SUPPORTING_FILES = 5
 
 
@@ -51,6 +51,10 @@ class ACSApplication(WebsiteHrRecruitment):
             return super()._handle_website_form(model_name, **kwargs)
         job_id = str(kwargs.get("job_id", ""))
         job = request.env["hr.job"].sudo().browse(int(job_id)).exists() if re.fullmatch(r"[0-9]{1,10}", job_id) else False
+        if job:
+            # A concurrent closure must finish before this submission can be accepted.
+            job.env.cr.execute("SELECT id FROM hr_job WHERE id = %s FOR SHARE", (job.id,))
+            job.invalidate_recordset(["active", "is_published", "website_id", "acs_request_state", "acs_support_required"])
         if not job or not job.active or not job.is_published or not job.can_access_from_current_website():
             raise UserError(request.env._("This vacancy is no longer accepting applications."))
         if job.acs_request_state != "approved":
