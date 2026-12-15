@@ -1,0 +1,81 @@
+# ACS custom Odoo module – functional scope and acceptance
+
+This is the development checklist for the ACS HR & Operations module. Each row identifies a function the team must deliver, a scenario that demonstrates it, and the evidence available for Odoo 19. Use the row IDs in implementation changes, test results and the illustrated manuals. HR and the relevant operational owner can use the same scenarios for acceptance on Odoo.sh staging.
+
+**Reading the status.** **QA verified** means the scenario passed with sample data on an isolated database. **Partial** identifies the tested portion and the outstanding work. **Open** means the complete scenario still needs implementation or configuration and verification. All rows still require acceptance against the client's approved rules. When recording a pass, link the test or walkthrough, Git revision, Odoo build and result. Keep personnel documents and candidate data in the client's approved storage.
+
+## Employee administration and staff self-service
+
+| ID | Custom function and acceptance check | Current evidence |
+| --- | --- | --- |
+| HR-01 | Configure ACS employee fields and their visibility. HR can record the approved fields, restrict personnel documents and downloads to authorised roles, and confirm that an unrelated employee cannot open them. | Partial. Sample properties and file access denials passed Enterprise QA. The final field list and role matrix remain open. [HR evidence](#evidence) |
+| HR-02 | Staff can update permitted personal details. Route changes requiring supporting proof to HR for verification. Test an immediate update and one requiring review, including the effect of approval or return on the employee record. | Partial. A personal contact update reached the linked employee in QA. The proof and review route remains open. |
+| HR-03 | Remind HR of contract expirations and probation reviews. Test the agreed notice dates, recipient, due dates and handling of a changed end date or owner. Check that rerunning the reminder does not create duplicates. | Partial. Contract alerts, probation reminders and dashboard cards were tested. Confirm ACS notice periods and responsible officers. [HR evidence](#evidence) |
+| HR-04 | Configure leave types, entitlements, opening balances, accruals and approval routes. Reconcile a sample employee's opening, earned, requested, approved and remaining days against ACS policy. | Partial. A five-day allocation and two approval steps passed. Policy-specific accruals, balances and routes remain open. |
+| HR-05 | An employee applies for one day. From five allocated days, the request shows one planned and four available after submission and first approval. Final approval shows one approved, zero planned and four available. Withdrawing an eligible request returns availability to five. Check status and both approvers at each step. | QA verified for the sample leave type. Cancellation was exercised both before and after final approval. [Leave walkthrough](#evidence) |
+| HR-06 | Send an employee survey, collect responses and report completion. Schedule probationary and periodic appraisals with the approved templates. A supervisor submits feedback, the employee acknowledges the completed review, and HR can report outstanding and completed reviews and who acknowledged each. | Partial. A survey submission, review completion and employee-only receipt passed. Verify both schedules, HR reports and templates against ACS policy. [HR evidence](#evidence) |
+
+## Recruitment
+
+| ID | Custom function and acceptance check | Current evidence |
+| --- | --- | --- |
+| REC-01 | Route a request for approval to recruit. An approved vacancy can be published in English, French and Spanish with the corresponding eligibility and selection criteria. Check all three public versions and confirm an unapproved vacancy cannot be published through this route. | Open. The existing recruitment card opens assigned applications. |
+| REC-02 | A customised applicant portal collects structured answers, a CV and the required supporting files. Apply to a specific vacancy in each language, submit and receive an automatic acknowledgement in that language. Check the correct vacancy, answers, CV and submission on the HR record. | Open. |
+| REC-03 | On ACS authorisation, AI assists HR by comparing answers and CVs with the approved shortlisting criteria. Each suggested match identifies the criterion and source evidence. Missing or uncertain evidence is flagged. HR can confirm or revise the recommendation and record its decision before the shortlist advances. | Open. Test with approved and incomplete sample applications and the agreed AI service. |
+| REC-04 | Schedule interviews and assign panellists. Each panellist records individual scores and comments in a private interview form. Check panel access and verify that one panellist cannot change another person's assessment. | Open. |
+| REC-05 | Apply the approved scoring, weighting and ranking rules. Reconcile a consolidated report showing each candidate's criterion scores, overall result and ranking against a worked example, including a tie and a missing score under the agreed rules. | Open. |
+| REC-06 | Route the report for panel sign-off followed by designated-authority approval. An early attempt to issue an offer is blocked. Record the signatories and decisions and show HR any outstanding sign-off. | Open. |
+| REC-07 | After approval, generate the offer letter and employment contract from approved templates. Route to Legal and for electronic signatures where required. Record acceptance or decline. HR can confirm an accepted appointment using the approved details and start ONB-01. | Open. Test a signed acceptance, a decline and a case requiring Legal review. |
+
+## Operations Helpdesk
+
+| ID | Custom function and acceptance check | Current evidence |
+| --- | --- | --- |
+| HD-01 | Launch HR requests and issues first. Submit one request by form and another by email, assign the appropriate officer by team and category, then track each ticket to resolution. Demonstrate how Administration, Finance, IT or another team can be added using the same service. | Open. The initial live scope is HR. |
+| HD-02 | Restrict confidential tickets and attachments. Check visibility for the requester, assigned HR officer and an unrelated officer, including notifications and reports. Report open, overdue and resolved tickets and reconcile the counts against sample cases. | Open. |
+
+## Appointment and onboarding
+
+| ID | Custom function and acceptance check | Current evidence |
+| --- | --- | --- |
+| ONB-01 | HR confirms an accepted appointment. Use the approved recruitment details to create the employee and launch one checklist selected by role, contract and start date. Test different roles and contracts, a declined offer and a repeated confirmation. | Open. Sample onboarding tests began with an existing employee. |
+| ONB-02 | Assign named owners across HR, IT, Administration and the supervisor. Include document collection and verification, insurance arrangements, policy acknowledgements, orientation, email, system access, equipment and workspace. Verify each owner sees and can complete their assignments. | Partial. HR, IT, supervisor and new-hire tasks were exercised. Administration, the complete task catalogue and role-specific plans remain open. [Onboarding walkthrough](#evidence) |
+| ONB-03 | Set task due dates before, on and after the start date. Remind the correct owner when tasks are approaching or overdue. HR can see what is outstanding and completed. Retain the completed checklist and acknowledgements on the employee record for later review. | Partial. Relative dates and activity completion were verified on a sample plan. Test automated reminders, HR reporting and retention of the full checklist and signed acknowledgements. |
+
+## Travel authorisation and daily subsistence allowance
+
+| ID | Custom function and acceptance check | Current evidence |
+| --- | --- | --- |
+| TRV-01 | Record traveller, dates, destination, mandatory ACS fields and supporting documents. Incomplete requests remain in draft. Submit a complete request through initial approval, Finance verification, COO budget approval and final approval by the designated authority, in that order. | Open. |
+| TRV-02 | Notify the next officer and the requester of the outcome. Record the decision, officer, date and comments. Test a returned or refused request and confirm an unauthorised user cannot advance or bypass a stage. | Open. |
+| DSA-01 | Authorised ACS staff maintain or import approved DSA rates by destination, traveller category, currency and effective dates. Test a rate change across an effective-date boundary, an overlapping or missing rate and an unauthorised edit. Retain earlier rate versions and flag exceptions for Finance. | Open. ACS supplies the schedule and identifies its rate maintainers. |
+| DSA-02 | Calculate each travelling official's allowance using eligible days, the applicable rate and approved rules for partial days, meals and currency conversion. Compare the amount and calculation breakdown with a Finance-approved worked example. | Open. Applicable cases and exceptions depend on ACS policy. |
+| DSA-03 | Changing draft dates or destinations recalculates the estimate. For approved travel, record an amendment with the reason, original allowance, revised allowance and difference. Reapprove the amendment and verify that the original amount and decision history remain available. | Open. Test both a date change and a destination change. |
+
+## Inventory and controlled stock
+
+| ID | Custom function and acceptance check | Current evidence |
+| --- | --- | --- |
+| INV-01 | Track consumables including toner and stationery, and controlled items such as alcohol. Record receipts, issues and reasoned adjustments. Reconcile on-hand quantity by item and location to the movement history. | Open. The current stores card opens assigned ready transfers. |
+| INV-02 | Restrict who may issue or adjust controlled stock. A permitted user records the item, quantity, recipient, issuing officer and applicable authorising officer. Verify that an unauthorised issue or adjustment cannot change stock and that the approved movement retains those details. | Open. |
+| INV-03 | Set low-stock thresholds by item and location. A receipt above threshold, an issue down to threshold, and replenishment followed by another issue should notify the responsible stores officer on each new shortage without repeatedly notifying for the same shortage. | Open. |
+
+## Shared module, deployment and handover
+
+| ID | Deliverable and acceptance check | Current evidence |
+| --- | --- | --- |
+| MOD-01 | Give each role a native My Work dashboard. Compare leave, recruitment and stores counts and the records each card opens with the same user's access rights and company selection in Odoo. | QA verified for the foundation cards. [Module tests](#evidence) |
+| REL-01 | Install Odoo 19 Enterprise on Odoo.sh and deploy the custom add-ons from one Git repository. On staging, run the complete workflows with the approved roles and data, including access denials and alerts. Record the tested revision and workstream owners' sign-off before production rollout. | Open. Existing isolated checks cover part of the release. |
+| REL-02 | Agree the migration records and opening balances with the client. Reconcile sample and final loads against approved source totals. Rehearse restoring the database and filestore and check records, linked files, balances and approval history. | Partial. Employee add-on removal, reinstall and reminder recovery were rehearsed. Full migration and restore on staging remain open. |
+| REL-03 | Train staff and provide illustrated staff and administrator manuals. Capture the approved staging screens for each role and have users carry out representative tasks from the instructions. | Partial. HR, leave and a sample onboarding walkthrough have illustrated instructions. Remaining workstreams and training are open. |
+| REL-04 | Port the accepted suite to Odoo 20 Enterprise. Verify a fresh install and an upgrade in staging, then check workflow outcomes, permissions, records, approvals and attachments against the accepted Odoo 19 scenarios. | Open. Run after acceptance of the Odoo 19 suite. |
+
+## Client inputs
+
+The client will coordinate with ACS and provide the approved employee fields, document roles, leave policies and balances, review schedules and templates, vacancy translations, eligibility and scoring rules, approval authorities, document and signature templates, onboarding responsibilities, travel and DSA rules, controlled-stock lists and thresholds, migration records, Odoo.sh and Git access, and staff for testing and sign-off. Use labelled sample data until the responsible owner confirms the applicable values.
+
+## Evidence
+
+- [Odoo 19 module tests and employee add-on recovery](https://github.com/sheveioncallender-boop/ACS-HR-Operations/actions/runs/49594750591). The Enterprise access, survey, reminder and appraisal walkthrough is recorded on page 9 of the ACS My Work Staff and Admin Guide.
+- [Isolated leave approval and cancellation walkthrough](https://github.com/sheveioncallender-boop/ACS-HR-Operations/actions/runs/49602101572). The test uses separate employee, approver and Time Off officer sessions.
+- [Isolated onboarding walkthrough](https://github.com/sheveioncallender-boop/ACS-HR-Operations/actions/runs/49604529430). This run covers four participants using a sample native activity plan.

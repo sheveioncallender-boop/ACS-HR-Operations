@@ -2,6 +2,8 @@
 
 Spxcorp Limited's Odoo 19 Enterprise add-ons for ACS. The first build adds a native **My work** kanban with shortcuts into Time Off, Recruitment and Inventory. Each card counts the current user's accessible records in the current company (including shared recruitment applications) and opens the same selection in the original Odoo app.
 
+The [ACS functional scope and acceptance checklist](docs/acs-functional-scope.md) covers the six workstreams, their current test evidence and the remaining Odoo.sh acceptance checks.
+
 ## First build
 
 | Card | Shows |
@@ -14,9 +16,9 @@ Install **ACS HR & Operations** from Apps with all add-on directories from this 
 
 ## Release route
 
-Use the 19.0 branch on the CloudPepper Enterprise test instance. Record the tested commit and Odoo build. Verify the accepted revision on Odoo.sh staging with the target module set and configuration before promoting to production. Git carries code. Configure instance-specific mail, permissions and organisation settings in each environment. A later Odoo 20 Enterprise port will use a separate branch.
+Deploy the 19.0 branch through Git to Odoo.sh staging. Record the tested commit and Odoo build. Verify the release with the target module set and approved configuration before promoting it to production. Git carries code. Configure instance-specific mail, permissions and organisation settings in each environment. A later Odoo 20 Enterprise port will use a separate branch.
 
-## First CloudPepper walkthrough
+## Foundation walkthrough
 
 1. Install or update the ACS add-ons applicable to the database and open **ACS HR & Operations → My work**.
 2. As an employee, compare the pending leave count with My Time Off filtered to the current company and the two pending states. Approve one request as its authorised approver, then reopen My work as that employee.

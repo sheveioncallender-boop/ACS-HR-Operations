@@ -23,7 +23,22 @@ class TestStaffFlow(TestHrHolidaysCommon):
             "number_of_days": 5,
             "date_from": today,
         }).action_approve()
-        self.assert_remaining_leaves_equal(leave_type, 5, self.employee_emp)
+
+        def check_staff_balance(approved, planned):
+            rows = leave_type.with_user(self.user_employee).get_allocation_data_request(
+                fields.Date.to_string(monday), False
+            )
+            balance = next(row[1] for row in rows if row[3] == leave_type.id)
+            expected = {
+                "max_leaves": 5,
+                "leaves_approved": approved,
+                "leaves_requested": planned,
+                "remaining_leaves": 5 - approved,
+                "virtual_remaining_leaves": 5 - approved - planned,
+            }
+            self.assertEqual({key: balance[key] for key in expected}, expected)
+
+        check_staff_balance(approved=0, planned=0)
         leave = self.env["hr.leave"].with_user(self.user_employee).create({
             "name": "ACS employee request",
             "employee_id": self.employee_emp.id,
@@ -32,15 +47,20 @@ class TestStaffFlow(TestHrHolidaysCommon):
             "request_date_to": monday,
         })
         self.assertEqual(leave.state, "confirm")
+        self.assertFalse(leave.first_approver_id or leave.second_approver_id)
+        check_staff_balance(approved=0, planned=1)
         leave.with_user(self.user_responsible).action_approve()
         self.assertEqual(leave.state, "validate1")
         self.assertEqual(leave.first_approver_id.id, self.employee_responsible.id)
+        self.assertFalse(leave.second_approver_id)
+        check_staff_balance(approved=0, planned=1)
         leave.with_user(self.user_hruser).action_approve()
         self.assertEqual(leave.state, "validate")
         self.assertEqual(leave.second_approver_id.id, self.employee_hruser.id)
-        self.assert_remaining_leaves_equal(leave_type, 4, self.employee_emp, monday)
-        leave._action_user_cancel("ACS isolated QA")
-        self.assert_remaining_leaves_equal(leave_type, 5, self.employee_emp, monday)
+        check_staff_balance(approved=1, planned=0)
+        leave.with_user(self.user_employee)._action_user_cancel("ACS isolated QA")
+        self.assertEqual(leave.state, "cancel")
+        check_staff_balance(approved=0, planned=0)
 
     def test_native_self_service_updates_linked_employee(self):
         self.user_employee.with_user(self.user_employee).write({"private_phone": "QA-0001"})
