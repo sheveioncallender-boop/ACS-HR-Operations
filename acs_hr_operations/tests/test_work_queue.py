@@ -24,6 +24,14 @@ class TestWorkQueue(TransactionCase):
         self.assertEqual(records.ids, [self.employee.partner_id.id])
         self.assertEqual(queue.record_count, len(records))
 
+    def test_kanban_count_uses_native_web_read(self):
+        queue = self.queue.with_user(self.employee)
+        fields = {"name": {}, "record_count": {}}
+        for context in ({}, {"active_test": False}, {"active_test": True}):
+            with self.subTest(context=context):
+                result = queue.with_context(**context).web_read(fields)
+                self.assertEqual(result[0]["record_count"], 1)
+
     def test_hidden_queue_cannot_be_opened_directly(self):
         self.queue.group_id = self.env.ref("base.group_system")
         queue = self.queue.with_user(self.employee)

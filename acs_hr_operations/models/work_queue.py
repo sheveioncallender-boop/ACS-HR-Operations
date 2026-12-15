@@ -22,11 +22,11 @@ class ACSWorkQueue(models.Model):
         return action, domain
 
     @api.depends("domain", "action_xmlid")
-    @api.depends_context("uid", "company", "active_test")
+    @api.depends_context("uid", "company", "allowed_company_ids")
     def _compute_record_count(self):
         for queue in self:
             action, domain = queue._selection()
-            target = self.env[action["res_model"]]
+            target = self.env[action["res_model"]].with_context(active_test=True)
             queue.record_count = target.search_count(domain) if target.has_access("read") else 0
 
     def action_open_records(self):

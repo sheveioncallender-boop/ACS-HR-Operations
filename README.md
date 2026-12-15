@@ -25,3 +25,11 @@ Use the 19.0 branch on the CloudPepper Enterprise test instance. Record the test
 5. Repeat with a different employee, a user without recruitment or warehouse access, and another active company. Check counts against the records visible in each session.
 
 The remaining workstreams in the ACS implementation plan will be added in separate increments. Staff instructions and screenshots will be prepared against the tested configuration.
+
+## Removal and recovery
+
+The foundation stores the add-on-defined work cards. Employee, time-off, applicant and transfer records stay in their native Odoo models. Counts are computed when the dashboard opens. Reinstalling the foundation and its integrations recreates the shipped cards.
+
+On a test copy, record the installed module versions, the Git revision and reference IDs for the records used in testing. Use **Apps → ACS HR & Operations → Uninstall**, review the dependent ACS modules in Odoo’s preview, and verify that only the intended add-ons are selected. Uninstall in Odoo before removing the Git source from a host. After removal check that the ACS menus and cards are gone and that the original records still open in their apps. Reinstall and reconcile the counts.
+
+For future modules holding original ACS business data, the release checklist includes an owner-only export and a tested restore path for records, linked files and decision history. Retain a protected copy of the removal record outside the module, including the operator, date, revision, affected modules and recovery reference. Keep backups in approved private storage. The first build contains no original ACS business records to export.
