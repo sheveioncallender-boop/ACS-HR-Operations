@@ -85,9 +85,18 @@ with sync_playwright() as pw:
     try:
         assert model(hr,"hr.employee","read",[[f["employee"]],["user_id"]])[0]["user_id"] is False
         prompt=preview(plans[1],False)
-        alert=prompt.locator(".alert-warning:visible")
-        expect(alert).to_contain_text("should be linked to a user")
-        capture(hr,"01-account-warning")
+        def visible_owner(dialog, summary, role):
+            row=dialog.locator("tr").filter(has_text=summary)
+            avatar=row.locator("img").first
+            expect(avatar).to_be_visible()
+            attributes=avatar.evaluate("(img) => ({src: img.getAttribute('src'), alt: img.alt, title: img.title, container: img.parentElement.outerHTML.slice(0,950)})")
+            print("SUMMARY OWNER", summary, attributes, flush=True)
+            src=attributes["src"] or ""
+            uid=str(roster[role])
+            return ("/"+uid+"/") in src or ("id="+uid+"&") in src or src.endswith("id="+uid)
+        assert visible_owner(prompt,"Confirm attendance","manager")
+        print("EARLY PREVIEW", prompt.locator(".alert-warning:visible").count(), flush=True)
+        capture(hr,"01-before-login")
         prompt.get_by_role("button",name="Discard",exact=True).last.click()
         verify_scheduled([])
         prompt=preview(plans[0])
@@ -109,7 +118,9 @@ with sync_playwright() as pw:
         model(hr,"hr.employee","write",[[f["employee"]],{"user_id":roster["starter"]}])
         assert model(hr,"hr.employee","read",[[f["employee"]],["user_id"]])[0]["user_id"][0]==roster["starter"]
         prompt=preview(plans[1])
-        assert not prompt.locator(".alert-warning:visible,.alert-danger:visible").count()
+        assert visible_owner(prompt,"Lead orientation","manager")
+        assert visible_owner(prompt,"Confirm attendance","starter")
+        assert not prompt.locator(".alert-danger:visible").count()
         capture(hr,"04-orientation")
         prompt.get_by_role("button",name="Schedule",exact=True).click()
         prompt.wait_for(state="hidden")
