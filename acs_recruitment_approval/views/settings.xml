@@ -1,0 +1,15 @@
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">ACS recruitment settings</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_recruitment.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='recruitment_process_div']" position="inside">
+                <setting string="Vacancy approver" company_dependent="1" groups="base.group_system"
+                         help="Choose the recruitment officer who authorises vacancy requests for this company.">
+                    <field name="acs_vacancy_approver_id" domain="[('share', '=', False), ('company_ids', 'in', [company_id])]" options="{'no_create': True}"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

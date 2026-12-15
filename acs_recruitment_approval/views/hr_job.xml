@@ -1,0 +1,32 @@
+<odoo>
+    <record id="job_form" model="ir.ui.view">
+        <field name="name">ACS vacancy approval on job position</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook/page[1]" position="before">
+                <page name="acs_vacancy_request" string="Vacancy Request" groups="hr_recruitment.group_hr_recruitment_user">
+                    <group>
+                        <group string="Request to recruit">
+                            <field name="acs_request_state" widget="badge"/>
+                            <field name="acs_reason" readonly="acs_request_state in ('pending','approved')" placeholder="Explain why this position needs to be filled."/>
+                            <field name="acs_requested_by" invisible="not acs_requested_by"/>
+                            <field name="acs_reviewer_id" invisible="not acs_reviewer_id"/>
+                        </group>
+                        <group string="Decision and publication">
+                            <field name="acs_decided_by" invisible="not acs_decided_by"/>
+                            <field name="acs_decided_at" invisible="not acs_decided_at"/>
+                            <field name="is_published" string="Published on website" widget="boolean_toggle" readonly="not is_published and acs_request_state != 'approved'"/>
+                        </group>
+                    </group>
+                    <div class="d-flex gap-2">
+                        <button type="object" name="action_acs_submit" string="Submit for Approval" class="btn-primary" invisible="acs_request_state not in ('draft', 'returned')"/>
+                        <button type="object" name="action_acs_approve" string="Approve Vacancy" class="btn-primary" invisible="acs_request_state != 'pending' or acs_reviewer_id != uid"/>
+                        <button type="object" name="action_acs_return" string="Return for Revision" invisible="acs_request_state != 'pending' or acs_reviewer_id != uid"/>
+                        <button type="object" name="action_acs_reopen" string="Reopen Request" invisible="acs_request_state not in ('pending', 'approved') or is_published"/>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
