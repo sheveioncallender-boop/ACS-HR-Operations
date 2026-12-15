@@ -17,14 +17,15 @@ for role, name, groups in [
         "company_id": company.id, "company_ids": [Command.set(company.ids)],
         "group_ids": [Command.set(group_ids)], "lang": "en_US", "tz": "UTC",
     })
-company.acs_vacancy_approver_id = actors["approver"]
-job = env["hr.job"].with_user(actors["requester"]).create({
-    "name": "QA Operations Officer", "company_id": company.id,
-    "acs_reason": "Provide coverage for the operations desk during the new intake.",
-})
+assert not company.acs_vacancy_approver_id
+administrator = env.ref("base.user_admin")
+administrator.password = os.environ["QA_PASSWORD"]
+actors["settings"] = administrator
 env.cr.commit()
 Path("/tmp/fixture.json").write_text(json.dumps({
-    "company": company.id, "job": job.id, "job_title": job.name, "url": job.website_url,
+    "company": company.id, "job_title": "QA Operations Officer",
+    "settings_action": env.ref("hr_recruitment.action_hr_recruitment_configuration").id,
+    "logins": {key: user.login for key, user in actors.items()},
     "action": env.ref("hr_recruitment.action_hr_job_config").id,
     "actors": {key: user.id for key, user in actors.items()},
 }))
