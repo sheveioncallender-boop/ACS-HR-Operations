@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <record id="queue_ready_transfers" model="acs.work.queue">
+        <field name="name">My ready transfers</field>
+        <field name="sequence">30</field>
+        <field name="action_xmlid">stock.action_picking_tree_all</field>
+        <field name="domain">[('company_id', '=', company_id), ('user_id', '=', uid), ('state', '=', 'assigned')]</field>
+        <field name="group_id" ref="stock.group_stock_user" />
+    </record>
+</odoo>

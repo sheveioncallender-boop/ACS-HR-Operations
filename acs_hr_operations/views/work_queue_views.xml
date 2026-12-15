@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_acs_work_queue_kanban" model="ir.ui.view">
+        <field name="name">acs.work.queue.kanban</field>
+        <field name="model">acs.work.queue</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0" can_open="0" records_draggable="0">
+                <templates>
+                    <t t-name="card">
+                        <button name="action_open_records" type="object"
+                                class="btn btn-link text-start text-decoration-none text-reset w-100 h-100 p-2">
+                            <span class="d-block fw-semibold"><field name="name"/></span>
+                            <span class="d-block fs-2 text-primary fw-bold"><field name="record_count"/></span>
+                        </button>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="action_acs_my_work" model="ir.actions.act_window">
+        <field name="name">My work</field>
+        <field name="res_model">acs.work.queue</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_acs_work_queue_kanban"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No work queues are available for your current role.</p>
+        </field>
+    </record>
+    <menuitem id="menu_acs_root" name="ACS HR &amp; Operations" sequence="80"
+              groups="base.group_user" web_icon="acs_hr_operations,static/description/icon.png"/>
+    <menuitem id="menu_acs_my_work" name="My work" parent="menu_acs_root"
+              action="action_acs_my_work" sequence="10" groups="base.group_user"/>
+</odoo>

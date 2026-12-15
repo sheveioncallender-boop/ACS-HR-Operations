@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="rule_work_queue_role" model="ir.rule">
+        <field name="name">ACS work queues for the user's roles</field>
+        <field name="model_id" ref="model_acs_work_queue"/>
+        <field name="domain_force">[('group_id', 'in', user.all_group_ids.ids)]</field>
+    </record>
+</odoo>

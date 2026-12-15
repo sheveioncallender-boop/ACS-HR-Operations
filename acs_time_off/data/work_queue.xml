@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <record id="queue_pending_leave" model="acs.work.queue">
+        <field name="name">My pending time off</field>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">hr_holidays.hr_leave_action_my</field>
+        <field name="domain">[('company_id', '=', company_id), ('user_id', '=', uid), ('state', 'in', ['confirm', 'validate1'])]</field>
+        <field name="group_id" ref="base.group_user" />
+    </record>
+</odoo>

@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <record id="queue_open_applications" model="acs.work.queue">
+        <field name="name">My open applications</field>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">hr_recruitment.crm_case_categ0_act_job</field>
+        <field name="domain">[('company_id', 'in', [False, company_id]), ('user_id', '=', uid), ('active', '=', True), ('talent_pool_ids', '=', False), ('date_closed', '=', False)]</field>
+        <field name="group_id" ref="hr_recruitment.group_hr_recruitment_user" />
+    </record>
+</odoo>
