@@ -57,3 +57,9 @@ A position that was already public when the add-on was installed keeps its exist
 After pulling this version, upgrade **ACS Vacancy Approval** (`acs_recruitment_approval`) in Apps. Activate English, French and Spanish and enable all three languages on each website where the vacancy will appear. On the job position, open **Vacancy Text** and use the native translation controls to enter the job title, eligibility criteria and selection criteria in each language. Choose **Check Language Versions** before submitting the request. Publishing requires all nine entries and approval from the designated officer.
 
 New positions start with a blank optional website description. When reusing a position, review its existing website description in each language before publishing. Before removing the add-on, include the eligibility and selection criteria for each language in the export, keyed by the job’s stable identifier.
+
+## Applicant portal
+
+Upgrade **ACS Vacancy Approval** in Apps. On a draft position, **Vacancy Text → Require a supporting document** makes supporting evidence mandatory. Describe the requested documents in the published criteria for each language. Applicants open the published vacancy, answer both criteria prompts, attach one PDF or DOCX CV, and add any required supporting files. Recruitment officers open **Application Responses** on the native applicant record to review the original answers, language and attachments.
+
+Set the company sender address and configure outgoing mail. The website queues one acknowledgement in the submission language after saving the application and its files. Verify actual receipt on staging. Before uninstalling the add-on, export application language, responses, job identifiers and document references, and take a private database and filestore backup.
