@@ -1,0 +1,27 @@
+# ACS HR & Operations
+
+Spxcorp Limited's Odoo 19 Enterprise add-ons for ACS. The first build adds a native **My work** kanban with shortcuts into Time Off, Recruitment and Inventory. Each card counts the current user's accessible records in the current company (including shared recruitment applications) and opens the same selection in the original Odoo app.
+
+## First build
+
+| Card | Shows |
+| --- | --- |
+| My pending time off | My requests awaiting first or second approval |
+| My open applications | Active applications assigned to me in the recruitment pipeline with no hire date |
+| My ready transfers | Ready transfers assigned to me as the responsible user |
+
+Install **ACS HR & Operations** from Apps with all add-on directories from this repository on the server's add-ons path. Each integration installs automatically when its corresponding Odoo app and the ACS base are installed. The base can also be installed on its own. The initial build introduces no changes to Odoo's approval, hiring or stock validation methods.
+
+## Release route
+
+Use the 19.0 branch on the CloudPepper Enterprise test instance. Record the tested commit and Odoo build. Verify the accepted revision on Odoo.sh staging with the target module set and configuration before promoting to production. Git carries code. Configure instance-specific mail, permissions and organisation settings in each environment. A later Odoo 20 Enterprise port will use a separate branch.
+
+## First CloudPepper walkthrough
+
+1. Install or update the ACS add-ons applicable to the database and open **ACS HR & Operations → My work**.
+2. As an employee, compare the pending leave count with My Time Off filtered to the current company and the two pending states. Approve one request as its authorised approver, then reopen My work as that employee.
+3. As a recruiter, open My open applications, open an applicant, then return through the breadcrumbs. Verify that a hire drops from the refreshed list.
+4. As a stores officer, compare My ready transfers with the native Transfers list. Validate one approved test transfer in Inventory and reopen the card.
+5. Repeat with a different employee, a user without recruitment or warehouse access, and another active company. Check counts against the records visible in each session.
+
+The remaining workstreams in the ACS implementation plan will be added in separate increments. Staff instructions and screenshots will be prepared against the tested configuration.
