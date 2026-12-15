@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 from urllib.parse import urlparse
 
 from playwright.sync_api import expect
@@ -29,7 +28,15 @@ COPY = {
 def fill_translations(page, field, languages, fixture, screenshot=None):
     # Text and Char both expose Odoo's native translation button next to the input.
     widget = page.locator(f".o_field_widget[name='{field}']").filter(visible=True).first
-    widget.locator("button.o_field_translate").click()
+    source = widget.locator("textarea,input").filter(visible=True).first
+    source.click()
+    widget.hover()
+    button = widget.locator("button.o_field_translate")
+    try:
+        button.click(timeout=10000)
+    except Exception:
+        print("Translation field", field, widget.evaluate("(element) => element.outerHTML.slice(0, 3500)"), flush=True)
+        raise
     dialog = page.get_by_role("dialog")
     for code in languages:
         lang_name = fixture["languages"][code]["label"]
