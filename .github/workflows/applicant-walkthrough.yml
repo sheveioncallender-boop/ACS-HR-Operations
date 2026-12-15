@@ -28,6 +28,11 @@ jobs:
           docker exec -i odoo /entrypoint.sh odoo shell -d acs_vacancy_qa --no-http < .github/qa/vacancy/seed.py
           docker exec -i odoo /entrypoint.sh odoo shell -d acs_vacancy_qa --no-http < .github/qa/applicant/seed.py
           docker cp odoo:/tmp/fixture.json fixture.json
+          # The separate setup shell activated website languages after HTTP routes were cached.
+          docker restart odoo
+          for t in {1..60}; do curl -fsS 'http://127.0.0.1:8069/fr/jobs' -o /dev/null 2>/dev/null && break; sleep 1; done
+          curl -fsS 'http://127.0.0.1:8069/fr/jobs' -o /dev/null
+          curl -fsS 'http://127.0.0.1:8069/es/jobs' -o /dev/null
       - name: Submit and review applications in English, French and Spanish
         run: |
           python -m pip install 'playwright==1.56.0' reportlab
