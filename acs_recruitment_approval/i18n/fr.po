@@ -18,3 +18,139 @@ msgstr "Critères d’admissibilité"
 msgid "Selection criteria"
 msgstr "Critères de sélection"
 
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Apply for this vacancy"
+msgstr "Postuler à ce poste"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Full name"
+msgstr "Nom complet"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Email address"
+msgstr "Adresse électronique"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "How do you meet the eligibility criteria?"
+msgstr "En quoi remplissez-vous les critères d’admissibilité ?"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Give an example that addresses the selection criteria."
+msgstr "Donnez un exemple répondant aux critères de sélection."
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "CV"
+msgstr "CV"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Attach one PDF or DOCX file, up to 10 MB."
+msgstr "Joignez un fichier PDF ou DOCX de 10 Mo maximum."
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Supporting documents required for this vacancy"
+msgstr "Pièces justificatives exigées pour ce poste"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Supporting documents (optional)"
+msgstr "Pièces justificatives (facultatives)"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Attach up to five PDF, DOCX, JPG or PNG files, up to 10 MB each."
+msgstr "Joignez jusqu’à cinq fichiers PDF, DOCX, JPG ou PNG de 10 Mo maximum chacun."
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Submit application"
+msgstr "Envoyer la candidature"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Application received"
+msgstr "Candidature reçue"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Thank you. Recruitment has received your application and documents. An acknowledgement will be sent to the email address you entered."
+msgstr "Merci. Le service du recrutement a reçu votre candidature et vos documents. Un accusé de réception sera envoyé à l’adresse électronique que vous avez indiquée."
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.application_form
+msgid "Return to vacancies"
+msgstr "Revenir aux postes à pourvoir"
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/models/hr_applicant.py:0
+#. odoo-python
+msgid "Application received for %(position)s"
+msgstr "Candidature reçue pour le poste de %(position)s"
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/models/hr_applicant.py:0
+#. odoo-python
+msgid "Thank you for applying for %(position)s. Recruitment has received your application and documents."
+msgstr "Merci d’avoir postulé au poste de %(position)s. Le service du recrutement a reçu votre candidature et vos documents."
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/controllers/application.py:0
+#. odoo-python
+msgid "This vacancy is no longer accepting applications."
+msgstr "Ce poste n’accepte plus de candidatures."
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/controllers/application.py:0
+#. odoo-python
+msgid "Reopen the vacancy and submit its application form."
+msgstr "Rouvrez le poste et envoyez son formulaire de candidature."
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/controllers/application.py:0
+#. odoo-python
+msgid "Enter your name, email address and both responses."
+msgstr "Saisissez votre nom, votre adresse électronique et les deux réponses."
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/controllers/application.py:0
+#. odoo-python
+msgid "Enter one valid email address."
+msgstr "Saisissez une seule adresse électronique valide."
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/controllers/application.py:0
+#. odoo-python
+msgid "Attach one CV in PDF or DOCX format."
+msgstr "Joignez un CV au format PDF ou DOCX."
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/controllers/application.py:0
+#. odoo-python
+msgid "Attach the supporting document required for this vacancy."
+msgstr "Joignez la pièce justificative exigée pour ce poste."
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/controllers/application.py:0
+#. odoo-python
+msgid "Attach up to five supporting files."
+msgstr "Joignez jusqu’à cinq pièces justificatives."
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/controllers/application.py:0
+#. odoo-python
+msgid "Each file must be 10 MB or smaller."
+msgstr "Chaque fichier doit faire 10 Mo maximum."
+
+#. module: acs_recruitment_approval
+#: code:addons/acs_recruitment_approval/controllers/application.py:0
+#. odoo-python
+msgid "Check the file format and attach the document again."
+msgstr "Vérifiez le format du fichier et joignez à nouveau le document."

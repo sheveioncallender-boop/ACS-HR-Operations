@@ -1,0 +1,20 @@
+<odoo>
+    <record id="applicant_responses_form" model="ir.ui.view">
+        <field name="name">ACS applicant responses</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="acs_application" string="Application Responses" invisible="not acs_application_lang_id" groups="hr_recruitment.group_hr_recruitment_user">
+                    <group>
+                        <field name="acs_application_lang_id" options="{'no_open': True}"/>
+                        <field name="acs_eligibility_answer"/>
+                        <field name="acs_selection_answer"/>
+                        <field name="acs_cv_id"/>
+                        <field name="acs_support_ids" widget="many2many_binary"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

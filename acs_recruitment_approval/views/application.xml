@@ -1,0 +1,70 @@
+<odoo>
+    <template id="application_form" name="ACS vacancy application">
+        <t t-call="website.layout">
+            <div id="wrap" class="container py-4">
+                <main class="mx-auto" style="max-width: 760px">
+                    <a t-attf-href="/jobs/#{slug(job)}" class="small"><span t-field="job.name"/></a>
+                    <section class="s_website_form mt-3">
+                        <form action="/website/form/" method="post" enctype="multipart/form-data"
+                              data-model_name="hr.applicant" data-success-mode="message" class="o_mark_required" data-mark="*">
+                            <h1 class="h2 mb-4">Apply for this vacancy</h1>
+                            <input type="hidden" name="job_id" t-att-value="job.id"/>
+                            <input type="hidden" name="acs_submission_key" t-att-value="submission_key"/>
+                            <input type="hidden" name="acs_lang" t-att-value="form_lang"/>
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6 s_website_form_field">
+                                    <label class="form-label" for="acs_name">Full name</label>
+                                    <input class="s_website_form_input form-control" name="partner_name" id="acs_name"
+                                           autocomplete="name" required="required" maxlength="200"/>
+                                </div>
+                                <div class="col-sm-6 s_website_form_field">
+                                    <label class="form-label" for="acs_email">Email address</label>
+                                    <input class="s_website_form_input form-control" name="email_from" id="acs_email"
+                                           autocomplete="email" type="email" required="required" maxlength="254"/>
+                                </div>
+                            </div>
+                            <div class="s_website_form_field mb-3">
+                                <label class="form-label fw-bold mb-1" for="acs_eligibility">How do you meet the eligibility criteria?</label>
+                                <p id="acs_eligibility_prompt" class="small mb-2 text-muted text-break" style="white-space: pre-line" t-field="job.acs_eligibility"/>
+                                <textarea class="s_website_form_input form-control" id="acs_eligibility" name="acs_eligibility_answer"
+                                          aria-describedby="acs_eligibility_prompt" required="required" rows="2" maxlength="8000"/>
+                            </div>
+                            <div class="s_website_form_field mb-3">
+                                <label class="form-label fw-bold mb-1" for="acs_selection">Give an example that addresses the selection criteria.</label>
+                                <p id="acs_selection_prompt" class="small mb-2 text-muted text-break" style="white-space: pre-line" t-field="job.acs_selection"/>
+                                <textarea class="s_website_form_input form-control" id="acs_selection" name="acs_selection_answer"
+                                          aria-describedby="acs_selection_prompt" required="required" rows="2" maxlength="8000"/>
+                            </div>
+                            <div class="s_website_form_field mb-3" data-type="binary">
+                                <label class="form-label fw-bold" for="acs_cv">CV</label>
+                                <div class="o_files_zone"/>
+                                <input type="file" class="s_website_form_input form-control" id="acs_cv" name="acs_cv"
+                                       accept=".pdf,.docx" required="required" aria-describedby="acs_cv_help"/>
+                                <p id="acs_cv_help" class="form-text">Attach one PDF or DOCX file, up to 10 MB.</p>
+                            </div>
+                            <div class="s_website_form_field mb-3" data-type="binary">
+                                <label class="form-label fw-bold" for="acs_support">
+                                    <span t-if="job.acs_support_required">Supporting documents required for this vacancy</span>
+                                    <span t-else="">Supporting documents (optional)</span>
+                                </label>
+                                <div class="o_files_zone"/>
+                                <input type="file" class="s_website_form_input form-control" id="acs_support" name="acs_support"
+                                       accept=".pdf,.docx,.jpg,.jpeg,.png" multiple="multiple" t-att-required="job.acs_support_required or None" aria-describedby="acs_support_help"/>
+                                <p id="acs_support_help" class="form-text">Attach up to five PDF, DOCX, JPG or PNG files, up to 10 MB each.</p>
+                            </div>
+                            <div class="s_website_form_submit">
+                                <button class="btn btn-primary s_website_form_send" type="submit">Submit application</button>
+                                <span id="s_website_form_result" role="status"/>
+                            </div>
+                        </form>
+                        <div class="s_website_form_end_message d-none py-4" role="status">
+                            <h1 class="h2">Application received</h1>
+                            <p>Thank you. Recruitment has received your application and documents. An acknowledgement will be sent to the email address you entered.</p>
+                            <a href="/jobs">Return to vacancies</a>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </t>
+    </template>
+</odoo>

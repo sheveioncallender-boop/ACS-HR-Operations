@@ -29,6 +29,7 @@
                 <page name="acs_vacancy_text" string="Vacancy Text" groups="hr_recruitment.group_hr_recruitment_user">
                     <p class="text-muted">Use the language button beside the job title and each field to enter the English, French and Spanish versions.</p>
                     <group>
+                        <field name="acs_support_required" readonly="is_published or acs_request_state in ('pending','approved')"/>
                         <field name="acs_eligibility" readonly="is_published or acs_request_state in ('pending','approved')"
                                placeholder="Who is eligible to apply?"/>
                         <field name="acs_selection" readonly="is_published or acs_request_state in ('pending','approved')"

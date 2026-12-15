@@ -20,6 +20,7 @@ class HrJob(models.Model):
     website_description = fields.Html(default=False)
     acs_eligibility = fields.Text("Eligibility criteria", translate=True, copy=False)
     acs_selection = fields.Text("Selection criteria", translate=True, copy=False)
+    acs_support_required = fields.Boolean("Require a supporting document", copy=False)
     acs_reason = fields.Text("Reason to recruit", copy=False, groups=OFFICERS)
     acs_request_state = fields.Selection(
         [("draft", "Draft"), ("pending", "Awaiting approval"),
@@ -59,7 +60,7 @@ class HrJob(models.Model):
         if AUDIT_DEFAULTS.keys() & vals.keys():
             raise AccessError(_("Use the vacancy approval actions to record a decision."))
         publishing = vals.get("is_published") or vals.get("website_published")
-        scope_fields = {"acs_reason", "company_id", "department_id", "website_id", *VACANCY_TEXT_FIELDS}
+        scope_fields = {"acs_reason", "company_id", "department_id", "website_id", "acs_support_required", *VACANCY_TEXT_FIELDS}
         if publishing or scope_fields.intersection(vals):
             self._acs_lock_request()
             for job in self.sudo():
