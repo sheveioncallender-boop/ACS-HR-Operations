@@ -140,3 +140,9 @@ class TestVacancyApproval(TransactionCase):
                 job.update_field_translations(key, {"fr_FR": "Nouveau texte."})
         with self.assertRaises(UserError):
             job.with_context(lang="es_ES").write({"acs_eligibility": "Cambio."})
+
+    def test_new_job_omits_example_body_and_retains_authored_copy(self):
+        self.assertFalse(self.job.website_description)
+        details = "<p>Coordinate approved operations projects.</p>"
+        self.job.write({"website_description": details})
+        self.assertIn("Coordinate approved operations projects.", self.job.website_description)

@@ -92,6 +92,8 @@ def check_public_languages(browser, base, fixture, out, published):
             expect(page.locator("html")).to_have_attribute("lang", code.replace("_", "-"))
             path = urlparse(page.url).path
             assert path.startswith(prefix + "/jobs/") and path.rsplit("-", 1)[-1] == str(fixture["job"]), (code, path)
+            expect(page.locator(".js_hr_recruitment")).not_to_contain_text("Lead the entire sales cycle")
+            expect(page.locator(".js_hr_recruitment")).not_to_contain_text("As an employee of our company")
             criteria = page.locator("#acs_vacancy_criteria")
             for heading in copy["headings"]:
                 expect(criteria.get_by_role("heading", name=heading, exact=True)).to_be_visible()

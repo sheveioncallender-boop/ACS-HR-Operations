@@ -15,6 +15,9 @@ AUDIT_DEFAULTS = {
 class HrJob(models.Model):
     _inherit = "hr.job"
 
+    # Online Jobs otherwise seeds each new vacancy with sample sales requirements.
+    # A recruitment officer can still supply a real rich-text description.
+    website_description = fields.Html(default=False)
     acs_eligibility = fields.Text("Eligibility criteria", translate=True, copy=False)
     acs_selection = fields.Text("Selection criteria", translate=True, copy=False)
     acs_reason = fields.Text("Reason to recruit", copy=False, groups=OFFICERS)
