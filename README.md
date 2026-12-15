@@ -51,3 +51,9 @@ With Enterprise Appraisals installed, **ACS Employee Appraisal Acknowledgement**
 With ACS Recruitment and Online Jobs installed, ACS Vacancy Approval adds a **Vacancy Request** tab to the standard job position. In Recruitment settings, a Settings administrator selects an active recruitment officer for each company. A different officer submits a reason to recruit. The designated officer receives a review activity and approves the request or returns it for revision. Approval records the decision and leaves publication to a user with website publishing rights.
 
 A position that was already public when the add-on was installed keeps its existing visibility. It needs a recorded approval before it can be published again. Unpublish and reopen a request before changing its position or justification. Archiving clears the approval for a future recruitment cycle. Before removing the add-on, export the request and decision fields and back up the database and filestore. The approval requirement applies while the add-on is installed.
+
+## Multilingual vacancy publication
+
+After pulling this version, upgrade **ACS Vacancy Approval** (`acs_recruitment_approval`) in Apps. Activate English, French and Spanish and enable all three languages on each website where the vacancy will appear. On the job position, open **Vacancy Text** and use the native translation controls to enter the job title, eligibility criteria and selection criteria in each language. Choose **Check Language Versions** before submitting the request. Publishing requires all nine entries and approval from the designated officer.
+
+New positions start with a blank optional website description. When reusing a position, review its existing website description in each language before publishing. Before removing the add-on, include the eligibility and selection criteria for each language in the export, keyed by the job’s stable identifier.
