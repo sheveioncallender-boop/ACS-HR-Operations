@@ -1,5 +1,6 @@
 import json
 import os
+from time import monotonic, sleep
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -87,13 +88,18 @@ with sync_playwright() as pw:
         capture(approver, "03-approved")
         check_listing(False)
         open_request(officer)
-        toggle = officer.locator(".o_field_widget[name='is_published']:visible").first
-        switch = toggle.locator("input").first
-        switch.check(force=True)
+        # The form label points to the native checkbox even when the widget wrapper changes.
+        label = officer.locator("label").filter(has_text="Published on website").first
+        control_id = label.get_attribute("for")
+        assert control_id, "Publication label must reference a control"
+        switch = officer.locator(f"[id='{control_id}']")
+        switch.click()
         save = officer.locator(".o_form_button_save:visible")
         if save.count():
             save.click()
-        expect(switch).to_be_checked()
+        deadline = monotonic() + 20
+        while not read_state(officer)["is_published"] and monotonic() < deadline:
+            sleep(0.2)
         step(officer, "approved", True)
         check_listing(True)
         capture(visitor, "04-public")
