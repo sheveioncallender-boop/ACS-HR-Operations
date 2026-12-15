@@ -1,0 +1,18 @@
+<odoo>
+    <template id="job_public_criteria" inherit_id="website_hr_recruitment.detail" name="ACS vacancy criteria">
+        <xpath expr="//div[@t-field='job.website_description']" position="before">
+            <section t-if="job.acs_eligibility or job.acs_selection" class="container pb-4 o_not_editable" id="acs_vacancy_criteria">
+                <div class="row"><div class="col-lg-9">
+                    <t t-if="job.acs_eligibility">
+                        <h2 class="h4">Eligibility criteria</h2>
+                        <div class="mb-4" t-field="job.acs_eligibility"/>
+                    </t>
+                    <t t-if="job.acs_selection">
+                        <h2 class="h4">Selection criteria</h2>
+                        <div t-field="job.acs_selection"/>
+                    </t>
+                </div></div>
+            </section>
+        </xpath>
+    </template>
+</odoo>

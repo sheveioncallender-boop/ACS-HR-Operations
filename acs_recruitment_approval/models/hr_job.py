@@ -3,6 +3,8 @@ from odoo.exceptions import AccessError, UserError
 
 
 OFFICERS = "hr_recruitment.group_hr_recruitment_user"
+VACANCY_TEXT_FIELDS = ("name", "acs_eligibility", "acs_selection")
+REQUIRED_LANGUAGES = {"en": "English", "fr": "French", "es": "Spanish"}
 REVIEW_ACTIVITY = "acs_recruitment_approval.activity_review_vacancy"
 AUDIT_DEFAULTS = {
     "acs_request_state": "draft", "acs_requested_by": False,
@@ -13,6 +15,8 @@ AUDIT_DEFAULTS = {
 class HrJob(models.Model):
     _inherit = "hr.job"
 
+    acs_eligibility = fields.Text("Eligibility criteria", translate=True, copy=False)
+    acs_selection = fields.Text("Selection criteria", translate=True, copy=False)
     acs_reason = fields.Text("Reason to recruit", copy=False, groups=OFFICERS)
     acs_request_state = fields.Selection(
         [("draft", "Draft"), ("pending", "Awaiting approval"),
@@ -52,17 +56,19 @@ class HrJob(models.Model):
         if AUDIT_DEFAULTS.keys() & vals.keys():
             raise AccessError(_("Use the vacancy approval actions to record a decision."))
         publishing = vals.get("is_published") or vals.get("website_published")
-        scope_fields = {"acs_reason", "company_id", "department_id", "name"}
+        scope_fields = {"acs_reason", "company_id", "department_id", "website_id", *VACANCY_TEXT_FIELDS}
         if publishing or scope_fields.intersection(vals):
             self._acs_lock_request()
             for job in self.sudo():
                 if publishing and job.acs_request_state != "approved":
                     raise UserError(_("Approve the vacancy request before publishing the job."))
-                if job.acs_request_state in ("pending", "approved"):
+                if publishing:
+                    job._acs_check_public_text()
+                if job.acs_request_state in ("pending", "approved") or job.is_published:
                     for key in scope_fields.intersection(vals):
-                        old = job[key].id if key in ("company_id", "department_id") else job[key]
+                        old = job[key].id if key in ("company_id", "department_id", "website_id") else job[key]
                         if old != vals[key]:
-                            raise UserError(_("Reopen the vacancy request before changing the position or its justification."))
+                            raise UserError(_("Reopen the vacancy request before changing its position, website, justification or public criteria."))
         if vals.get("active") is False:
             self._acs_lock_request()
             reviewed = self.sudo().filtered(lambda job: job.acs_request_state != "draft")
@@ -71,6 +77,49 @@ class HrJob(models.Model):
                 super(HrJob, reviewed).write(dict(AUDIT_DEFAULTS))
             vals = dict(vals, is_published=False)
         return super().write(vals)
+
+    def _acs_check_public_text(self):
+        self.ensure_one()
+        # An unrestricted job is served on each website by Online Jobs.
+        job = self.sudo()
+        sites = job.website_id or self.env["website"].sudo().search([])
+        if not sites:
+            raise UserError(_("Configure a recruitment website before publishing the vacancy."))
+        locales = {}
+        for site in sites:
+            languages = {lang.code.split("_")[0] for lang in site.language_ids}
+            missing = [label for code, label in REQUIRED_LANGUAGES.items() if code not in languages]
+            if missing:
+                raise UserError(_("Enable %(languages)s on %(site)s in Website settings.",
+                                  languages=", ".join(missing), site=site.display_name))
+            locales.update({lang.code: lang.name for lang in site.language_ids
+                            if lang.code.split("_")[0] in REQUIRED_LANGUAGES})
+        missing_text = []
+        for key in VACANCY_TEXT_FIELDS:
+            field = self._fields[key]
+            stored = field._get_stored_translations(job) or {}
+            for code, label in locales.items():
+                if not (stored.get(code) or "").strip():
+                    missing_text.append(_("%(field)s — %(language)s", field=field.string, language=label))
+        if missing_text:
+            raise UserError(_("Enter the following vacancy translations before publishing:\n%(items)s",
+                              items="\n".join(missing_text)))
+
+    def action_acs_check_public_text(self):
+        self.ensure_one()
+        self.check_access("read")
+        if not self.env.user.has_group(OFFICERS):
+            raise AccessError(_("A recruitment officer must check the vacancy text."))
+        self._acs_check_public_text()
+        return {"type": "ir.actions.client", "tag": "display_notification",
+                "params": {"type": "success", "message": _("All three language versions have a title and both sets of criteria.")}}
+
+    def _update_field_translations(self, field_name, translations, digest=None, source_lang=""):
+        if field_name in VACANCY_TEXT_FIELDS:
+            self._acs_lock_request()
+            if any(job.is_published or job.acs_request_state in ("pending", "approved") for job in self.sudo()):
+                raise UserError(_("Reopen the vacancy request before editing its translations."))
+        return super()._update_field_translations(field_name, translations, digest=digest, source_lang=source_lang)
 
     def _acs_check_officer(self):
         self.ensure_one()

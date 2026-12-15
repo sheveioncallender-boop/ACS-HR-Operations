@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import new_test_user
@@ -17,6 +18,17 @@ class TestVacancyApproval(TransactionCase):
             "name": "QA Operations Officer", "company_id": cls.company.id,
             "acs_reason": "Provide coverage for the operations desk.",
         })
+        cls.website = cls.env["website"].search([], limit=1)
+        french = cls.env["res.lang"]._activate_lang("fr_FR")
+        spanish = cls.env["res.lang"]._activate_lang("es_ES")
+        cls.website.language_ids = [Command.link(french.id), Command.link(spanish.id)]
+        cls.job.website_id = cls.website
+        for field, values in {
+            "name": {"fr_FR": "Chargé des opérations", "es_ES": "Oficial de operaciones"},
+            "acs_eligibility": {"en_US": "Two years of experience.", "fr_FR": "Deux ans d’expérience.", "es_ES": "Dos años de experiencia."},
+            "acs_selection": {"en_US": "Coordination skills.", "fr_FR": "Aptitude à la coordination.", "es_ES": "Capacidad de coordinación."},
+        }.items():
+            cls.job.update_field_translations(field, values)
         cls.activity_type = cls.env.ref("acs_recruitment_approval.activity_review_vacancy")
 
     def test_submit_return_resubmit_approve_and_publish(self):
@@ -90,3 +102,41 @@ class TestVacancyApproval(TransactionCase):
         job.sudo().action_unarchive()
         with self.assertRaises(UserError):
             job.sudo().write({"is_published": True})
+
+
+    def test_missing_translation_blocks_approved_publication(self):
+        job = self.job
+        job.update_field_translations("acs_selection", {"es_ES": False})
+        self.assertTrue(job.with_context(lang="es_ES").acs_selection)  # Odoo displays English as a fallback.
+        job.action_acs_submit()
+        job.with_user(self.reviewer).action_acs_approve()
+        with self.assertRaisesRegex(UserError, "Selection criteria"):
+            job.sudo().website_publish_button()
+        self.assertFalse(job.is_published)
+        with self.assertRaises(UserError):
+            job.update_field_translations("acs_selection", {"es_ES": "Nuevo criterio."})
+        job.action_acs_reopen()
+        job.update_field_translations("acs_selection", {"es_ES": "   "})
+        with self.assertRaisesRegex(UserError, "Selection criteria"):
+            job.action_acs_check_public_text()
+        job.update_field_translations("acs_selection", {"es_ES": "Gestión de equipos."})
+        job.action_acs_submit()
+        job.with_user(self.reviewer).action_acs_approve()
+        self.assertTrue(job.sudo().website_publish_button())
+        self.assertEqual(job.with_context(lang="es_ES").acs_selection, "Gestión de equipos.")
+
+    def test_check_website_languages_and_lock_reviewed_text(self):
+        job = self.job
+        website = self.website
+        spanish = self.env["res.lang"]._lang_get("es_ES")
+        website.language_ids = [Command.unlink(spanish.id)]
+        with self.assertRaisesRegex(UserError, "Spanish"):
+            job.action_acs_check_public_text()
+        website.language_ids = [Command.link(spanish.id)]
+        job.action_acs_check_public_text()
+        job.action_acs_submit()
+        for key in ("name", "acs_eligibility", "acs_selection"):
+            with self.assertRaises(UserError):
+                job.update_field_translations(key, {"fr_FR": "Nouveau texte."})
+        with self.assertRaises(UserError):
+            job.with_context(lang="es_ES").write({"acs_eligibility": "Cambio."})

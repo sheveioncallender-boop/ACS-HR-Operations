@@ -26,6 +26,16 @@
                         <button type="object" name="action_acs_reopen" string="Reopen Request" invisible="acs_request_state not in ('pending', 'approved') or is_published"/>
                     </div>
                 </page>
+                <page name="acs_vacancy_text" string="Vacancy Text" groups="hr_recruitment.group_hr_recruitment_user">
+                    <p class="text-muted">Use the language button beside the job title and each field to enter the English, French and Spanish versions.</p>
+                    <group>
+                        <field name="acs_eligibility" readonly="is_published or acs_request_state in ('pending','approved')"
+                               placeholder="Who is eligible to apply?"/>
+                        <field name="acs_selection" readonly="is_published or acs_request_state in ('pending','approved')"
+                               placeholder="How will eligible applicants be assessed?"/>
+                    </group>
+                    <button name="action_acs_check_public_text" type="object" string="Check Language Versions" class="btn-secondary"/>
+                </page>
             </xpath>
         </field>
     </record>

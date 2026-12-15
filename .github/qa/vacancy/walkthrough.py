@@ -4,6 +4,7 @@ from time import monotonic, sleep
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+from languages import prepare_public_text, check_public_languages
 
 BASE = "http://127.0.0.1:8069"
 OUT = Path("evidence")
@@ -137,6 +138,7 @@ with sync_playwright() as pw:
         open_request(officer)
         step(officer, "draft", False)
         capture(officer, "01-draft")
+        prepare_public_text(officer, fixture, OUT)
         officer.get_by_role("button", name="Submit for Approval", exact=True).click()
         expect(officer.locator(".o_field_widget[name='acs_request_state']")).to_contain_text("Awaiting approval")
         step(officer, "pending", False)
@@ -157,18 +159,21 @@ with sync_playwright() as pw:
         expect(approver.locator(".o_field_widget[name='acs_request_state']")).to_contain_text("Approved")
         step(approver, "approved", False)
         capture(approver, "03-approved")
+        check_public_languages(browser, BASE, fixture, OUT, False)
         check_listing(False)
         open_request(officer)
         change_visibility(officer, True)
         step(officer, "approved", True)
         check_listing(True)
         capture(visitor, "04-public")
+        check_public_languages(browser, BASE, fixture, OUT, True)
         expect(officer.get_by_role("button", name="Reopen Request")).to_have_count(0)
         change_visibility(officer, False)
         step(officer, "approved", False)
         check_listing(False)
         expect(officer.get_by_role("button", name="Reopen Request")).to_be_visible()
         capture(officer, "05-unpublished")
+        check_public_languages(browser, BASE, fixture, OUT, False)
         officer.get_by_role("button", name="Reopen Request").click()
         expect(officer.locator(".o_field_widget[name='acs_request_state']")).to_contain_text("Draft")
         step(officer, "draft", False)

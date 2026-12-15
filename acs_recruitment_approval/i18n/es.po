@@ -1,0 +1,20 @@
+# Translation of ACS Vacancy Approval for Odoo 19.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.job_public_criteria
+#: model:ir.model.fields,field_description:acs_recruitment_approval.field_hr_job__acs_eligibility
+msgid "Eligibility criteria"
+msgstr "Criterios de elegibilidad"
+
+#. module: acs_recruitment_approval
+#: model_terms:ir.ui.view,arch_db:acs_recruitment_approval.job_public_criteria
+#: model:ir.model.fields,field_description:acs_recruitment_approval.field_hr_job__acs_selection
+msgid "Selection criteria"
+msgstr "Criterios de selección"
+
