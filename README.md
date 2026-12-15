@@ -33,3 +33,11 @@ The foundation stores the add-on-defined work cards. Employee, time-off, applica
 On a test copy, record the installed module versions, the Git revision and reference IDs for the records used in testing. Use **Apps → ACS HR & Operations → Uninstall**, review the dependent ACS modules in Odoo’s preview, and verify that only the intended add-ons are selected. Uninstall in Odoo before removing the Git source from a host. After removal check that the ACS menus and cards are gone and that the original records still open in their apps. Reinstall and reconcile the counts.
 
 For future modules holding original ACS business data, the release checklist includes an owner-only export and a tested restore path for records, linked files and decision history. Retain a protected copy of the removal record outside the module, including the operator, date, revision, affected modules and recovery reference. Keep backups in approved private storage. The first build contains no original ACS business records to export.
+
+## Employee administration
+
+Install **ACS Employee Administration** alongside Employees. HR administrators see two additional My work cards. Contracts use the current company's native contract notice period. Probation shows active employees whose trial ends today or in the next 30 days. These are calendar views, including employees whose review has already been completed.
+
+On an employee's Payroll tab, set End of Trial Period and optionally Probation reminder on. The daily ACS job creates one native To-Do for the eligible HR Responsible on the current employee version. It clears the one-shot reminder date and keeps an open assignment aligned with changes to the owner or trial end. Completion is recorded by Odoo in the employee chatter. Native contract reminders continue through Employees.
+
+Before uninstall, export pending reminder dates with their employee version identifiers and record open activity references. Take a private database and filestore backup. Employee versions, trial dates, open native activities and their completion messages belong to Odoo. The ACS reminder dates and monitoring links are removed with this add-on. After reinstall, restore only unscheduled dates on the matching versions. For inherited open activities, use Odoo's activity editor until completion to avoid creating a second reminder.

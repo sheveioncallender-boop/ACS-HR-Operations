@@ -1,0 +1,11 @@
+<odoo noupdate="1">
+    <record id="cron_probation_reminders" model="ir.cron">
+        <field name="name">ACS: Probation reminders</field>
+        <field name="model_id" ref="hr.model_hr_version"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_acs_probation()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

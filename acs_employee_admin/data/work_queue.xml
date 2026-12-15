@@ -1,0 +1,16 @@
+<odoo>
+    <record id="contracts_ending" model="acs.work.queue">
+        <field name="name">Contracts ending in notice period</field>
+        <field name="sequence">40</field>
+        <field name="group_id" ref="hr.group_hr_manager"/>
+        <field name="domain">[('company_id', '=', company_id)]</field>
+        <field name="action_xmlid">acs_employee_admin.action_contract_watch</field>
+    </record>
+    <record id="probation_ending" model="acs.work.queue">
+        <field name="name">Probation ending within 30 days</field>
+        <field name="sequence">41</field>
+        <field name="group_id" ref="hr.group_hr_manager"/>
+        <field name="domain">[('company_id', '=', company_id)]</field>
+        <field name="action_xmlid">acs_employee_admin.action_probation_watch</field>
+    </record>
+</odoo>

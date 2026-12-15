@@ -35,6 +35,6 @@ jobs:
             -e USER=odoo -e PASSWORD=ephemeral_qa \
             -v "$GITHUB_WORKSPACE:/mnt/extra-addons:ro" odoo:19.0 \
             odoo -d acs_qa --without-demo=all --stop-after-init \
-            -i acs_hr_operations,acs_time_off,acs_recruitment,acs_inventory \
-            --test-tags /acs_hr_operations 2>&1 | tee "$RUNNER_TEMP/acs-test.log"
+            -i acs_hr_operations,acs_time_off,acs_recruitment,acs_inventory,acs_employee_admin \
+            --test-tags /acs_hr_operations,/acs_employee_admin 2>&1 | tee "$RUNNER_TEMP/acs-test.log"
           grep -E '0 failed, 0 error\(s\) of [1-9][0-9]* tests' "$RUNNER_TEMP/acs-test.log"
