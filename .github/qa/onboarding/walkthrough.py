@@ -36,14 +36,21 @@ def preview(plan,enter_date=True):
     hr.get_by_role("button",name="Launch Plan",exact=True).first.click()
     dialog=hr.get_by_role("dialog")
     dialog.get_by_text(plan,exact=True).first.click()
-    if enter_date:
-        field=dialog.locator(".o_field_widget[name='plan_date'] input")
-        field.fill(anchor.strftime("%m/%d/%Y"))
-        field.press("Enter")
-        field.press("Tab")
     for which,summary,role,offset in f["tasks"]:
         if which==plan:
             expect(dialog.get_by_text(summary,exact=False).first).to_be_visible()
+    if enter_date:
+        widget=dialog.locator(".o_field_widget[name='plan_date']")
+        widget.locator("[data-field='plan_date']").click()
+        field=widget.locator("input")
+        field.fill(anchor.strftime("%m/%d/%Y"))
+        field.press("Tab")
+        dialog.get_by_text("Plan Summary",exact=True).click()
+        for which,summary,role,offset in f["tasks"]:
+            if which==plan:
+                expected_date=(anchor+timedelta(days=offset)).strftime("%b %-d, %Y")
+                row=dialog.locator("tr").filter(has_text=summary)
+                expect(row).to_contain_text(expected_date)
     return dialog
 
 def activities(page):
@@ -63,11 +70,22 @@ def finish_task(role,task):
     page=pages[role]
     own=model(page,"mail.activity","search_read",[[["id","=",task["id"]],["user_id","=",roster[role]]]],fields=["summary","date_deadline"])
     assert len(own)==1 and own[0]["summary"]==task["summary"]
-    message=model(page,"mail.activity","action_feedback",[[task["id"]]],feedback=feedback[role])
-    proof=model(hr,"mail.message","read",[[message],["body","author_id","model","res_id"]])[0]
+    if role=="it":
+        row=page.locator("tr.o_data_row").filter(has_text=task["summary"])
+        row.locator("button[name='action_done']").click()
+        expect(row).to_have_count(0)
+        matches=model(hr,"mail.message","search_read",[[["model","=","hr.employee"],["res_id","=",f["employee"]],["author_id","=",f["partners"][role]],["body","ilike",task["summary"]]]], fields=["id","body","author_id","model","res_id"],limit=1)
+        assert matches and task["summary"] in matches[0]["body"],matches
+        proof=matches[0]
+    else:
+        message=model(page,"mail.activity","action_feedback",[[task["id"]]],feedback=feedback[role])
+        proof=model(hr,"mail.message","read",[[message],["body","author_id","model","res_id"]])[0]
+        assert feedback[role] in proof["body"],proof
     assert proof["model"]=="hr.employee" and proof["res_id"]==f["employee"]
-    assert proof["author_id"][0]==f["partners"][role] and feedback[role] in proof["body"],proof
-    return {"task":task["summary"],"owner":task["user_id"][1],"deadline":task["date_deadline"],"feedback":feedback[role]}
+    assert proof["author_id"][0]==f["partners"][role]
+    return {"task":task["summary"],"owner":task["user_id"][1],"deadline":task["date_deadline"],
+            "feedback":feedback[role] if role!="it" else None}
+
 
 def capture(page,tag):
     page.screenshot(path=OUT/f"{tag}.png",animations="disabled")
