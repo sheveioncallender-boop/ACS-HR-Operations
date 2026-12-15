@@ -3,7 +3,6 @@ from pathlib import Path
 import json
 import os
 import re
-import time
 from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:8069"
@@ -16,7 +15,7 @@ rows = []
 
 def rpc(page, path, params):
     res = page.request.post(BASE + path, data={"jsonrpc": "2.0", "method": "call", "params": params, "id": 1})
-    res.raise_for_status() if hasattr(res, "raise_for_status") else None
+    assert res.ok, f"Odoo returned HTTP {res.status} for {path}"
     data = res.json()
     if "error" in data:
         raise RuntimeError(data["error"]["data"].get("message", "Odoo request failed"))
@@ -73,6 +72,39 @@ def advance(page, expected):
         page.wait_for_timeout(250)
     raise AssertionError("Approval did not change state: " + page.locator("body").inner_text()[:800])
 
+def submit_request(description):
+    request_id = model(staff, "hr.leave", "create", [{
+        "name": description, "employee_id": roles["employee"]["employee"],
+        "holiday_status_id": fixture["leave_type"], "request_date_from": fixture["request_date"],
+        "request_date_to": fixture["request_date"],
+    }])
+    if isinstance(request_id, list):
+        request_id, = request_id
+    return request_id
+
+
+def open_cancel_dialog():
+    staff.locator("button[name='action_cancel']:visible").click()
+    dialog = staff.get_by_role("dialog")
+    dialog.get_by_role("button", name="Cancel Time Off", exact=True).wait_for()
+    return dialog
+
+
+def cancel_as_employee(tag, reason):
+    dialog = open_cancel_dialog()
+    dialog.locator("textarea").fill(reason)
+    dialog.screenshot(path=OUT / f"{tag}-dialog.png", animations="disabled")
+    dialog.get_by_role("button", name="Cancel Time Off", exact=True).click()
+    dialog.wait_for(state="hidden")
+    assert record()["state"] == "cancel"
+    form(staff, "my-time-off", tag)
+    staff.get_by_text(reason, exact=True).first.wait_for()
+    staff.screenshot(path=OUT / f"{tag}-request.png", animations="disabled")
+    assert staff.locator("button[name='action_cancel']:visible").count() == 0
+    assert model(staff, "hr.leave", "read", [[leave_id], ["can_cancel"]])[0]["can_cancel"] is False
+    balance(tag, "cancel", 0, 0)
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ["CHROME_BIN"], args=["--no-sandbox"])
     pages = {}
@@ -85,13 +117,7 @@ with sync_playwright() as pw:
     staff, manager, officer = (pages[key] for key in ["employee", "manager", "officer"])
     try:
         balance("01-opening", None, 0, 0)
-        leave_id = model(staff, "hr.leave", "create", [{
-            "name": "ACS QA one-day request", "employee_id": roles["employee"]["employee"],
-            "holiday_status_id": fixture["leave_type"], "request_date_from": fixture["request_date"],
-            "request_date_to": fixture["request_date"],
-        }])
-        if isinstance(leave_id, list):
-            leave_id, = leave_id
+        leave_id = submit_request("ACS QA one-day request")
         assert record()["number_of_days"] == 1
         balance("02-submitted", "confirm", 0, 1)
         form(manager, "time-off-approval", "02-submitted")
@@ -101,6 +127,21 @@ with sync_playwright() as pw:
         advance(officer, "validate")
         balance("04-final-approval", "validate", 1, 0)
         form(staff, "my-time-off", "04-final-approval")
+        dialog = open_cancel_dialog()
+        dialog.get_by_role("button", name="Discard", exact=True).click()
+        balance("05-dismissed", "validate", 1, 0)
+        form(staff, "my-time-off", "05-dismissed")
+        cancel_as_employee("06-approved-cancellation", "QA example: trip postponed.")
+        first_request_id = leave_id
+        leave_id = submit_request("ACS QA withdrawal before final approval")
+        assert leave_id != first_request_id
+        assert record()["number_of_days"] == 1
+        form(manager, "time-off-approval", "07-second-request")
+        advance(manager, "validate1")
+        balance("08-awaiting-officer", "validate1", 0, 1)
+        form(staff, "my-time-off", "08-awaiting-officer")
+        cancel_as_employee("09-pending-cancellation", "QA example: leave dates changed.")
+        print("Employee cancelled both future requests in the native wizard; both balances reconciled.", flush=True)
     except Exception:
         for role, page in pages.items():
             if page.url != "about:blank":
