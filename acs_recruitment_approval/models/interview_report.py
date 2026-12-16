@@ -41,11 +41,13 @@ class InterviewReport(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         allowed = {"name", "job_id", "policy_ref", "tie_rule", "missing_rule"}
-        for vals in vals_list:
-            if vals.keys() - allowed:
-                raise AccessError(_("Create a draft before loading the shortlist."))
-        records = super().create([dict(vals, state="draft", generated_at=False, snapshot=False,
-                                       weight_ids=[], candidate_ids=[]) for vals in vals_list])
+        # The standard form sends empty one-to-many fields when first saved.
+        # Set all system-owned values on the server, including context defaults.
+        records = super().create([
+            dict({key: value for key, value in vals.items() if key in allowed},
+                 state="draft", generated_at=False, snapshot=False, weight_ids=[], candidate_ids=[])
+            for vals in vals_list
+        ])
         for record in records:
             record._check_vacancy()
         return records
@@ -94,9 +96,10 @@ class InterviewReport(models.Model):
     def _meetings(self, applicant):
         # Only meeting identifiers and assignments are needed to detect missing or private cards.
         # Marks and comments are always read with the reporting officer's normal permissions.
-        return self.env["calendar.event"].sudo().search([
-            ("applicant_id", "=", applicant.id), ("acs_panel_ids", "!=", False), ("active", "=", True)
-        ], order="start, id")
+        cards = self.env["acs.interview.scorecard"].sudo().search([
+            ("event_id.applicant_id", "=", applicant.id), ("event_id.active", "=", True)
+        ])
+        return cards.event_id.sorted(lambda event: (event.start, event.id))
 
     def action_load(self):
         self._lock_draft()
@@ -137,7 +140,7 @@ class InterviewReport(models.Model):
             return result
         if event not in meetings:
             raise UserError(_("Reload the shortlist and select an active interview for %s.", result["candidate"]))
-        panel = event.sudo().acs_panel_ids
+        panel = self.env["acs.interview.scorecard"].sudo().search([("event_id", "=", event.id)]).user_id
         if self.env.user in panel:
             raise AccessError(_("An officer outside the selected panels must generate this report."))
         cards = self.env["acs.interview.scorecard"].search([("event_id", "=", event.id), ("state", "=", "submitted")],

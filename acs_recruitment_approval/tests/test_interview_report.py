@@ -54,6 +54,9 @@ class TestInterviewReport(TransactionCase):
         report = self.report()
         report.action_generate()
         rows = report.snapshot["rows"]
+        self.assertEqual(sum(bool(row["event_id"]) for row in rows), 3,
+                         [(card.id, card.event_id.id, card.event_id.applicant_id.id, card.event_id.active, card.state)
+                          for card in self.env["acs.interview.scorecard"].sudo().search([])])
         self.assertEqual([(r["total"],r["rank"]) for r in rows],[("80.00",1),("80.00",1),("60.00",3),(None,None)], rows)
         self.assertEqual(rows[-1]["status"],"Interview pending")
         self.assertEqual(rows[1]["details"][0]["maximum"],10)
