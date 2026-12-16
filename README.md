@@ -85,3 +85,11 @@ Panellists open **My pending scorecards** from My work. Each approved selection 
 The **Recruitment** menu inside ACS also opens vacancy requests, applications, the confirmed shortlist, personal scorecard history and submitted assessments, according to the user's role. Use **Submitted scorecards** on a meeting for its specific submissions.
 
 Before removing the add-on, export company, applicant, meeting and assessor identifiers, criterion snapshots, scores, limits, comments, submission times and states to access-controlled storage. Take a private database and filestore backup to preserve links and documents.
+
+### Consolidated interview report
+
+In **ACS HR & Operations → Recruitment → Interview reports**, an officer outside the selected panels creates a report for an approved vacancy. Load the current confirmed shortlist and selection criteria. Enter the policy reference, a positive percentage for every criterion totalling 100%, a tied-rank rule and an incomplete-score rule. Check that each translated vacancy lists the same criteria in the same order. When an applicant has multiple active panel interviews, choose the meeting for the round being compared.
+
+For each criterion the report divides each submitted mark by its scorecard maximum, averages the fractions across the panel, then applies the criterion weight. Rank candidates by the resulting percentage rounded half-up to two decimal places. Ties use either competition or dense ranking. An incomplete candidate has no overall percentage or rank. HR may hold all ranks or publish provisional ranks for complete candidates, according to the selected policy.
+
+Generate a dated snapshot and use **Print report** for the PDF. Both display the individual marks, weights, results and ranks. Reports are private to the reporting officer within authorised companies. Later submissions are reflected in a new report. Before removing the add-on, retain approved copies of the reports in restricted storage and back up the database and filestore, including policy references, chosen interviews and result snapshots.
