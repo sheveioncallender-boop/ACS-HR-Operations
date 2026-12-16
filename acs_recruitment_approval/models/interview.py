@@ -97,7 +97,7 @@ class PanelEvent(models.Model):
         if not self.env.user.has_group(OFFICERS):
             raise AccessError(_("Only recruitment officers can open the panel submission list."))
         action = self.env["ir.actions.act_window"]._for_xml_id("acs_recruitment_approval.panel_cards_action")
-        action.update(name=_("Submitted scorecards"), domain=[("event_id","=",self.id),("state","=","submitted")])
+        action.update(name=_("Submitted scorecards"), display_name=_("Submitted scorecards"), domain=[("event_id","=",self.id),("state","=","submitted")])
         return action
 
     def write(self, vals):

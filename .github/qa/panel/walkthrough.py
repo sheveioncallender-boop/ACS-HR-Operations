@@ -48,6 +48,13 @@ def open_hub(page):
     return page.locator(".o_kanban_record button")
 
 
+def open_recruitment_menu(page, label):
+    open_hub(page)
+    nav = page.locator(".o_main_navbar")
+    nav.get_by_text("Recruitment", exact=True).click(timeout=35000)
+    page.locator(".dropdown-menu:visible, [role=menu]:visible").get_by_text(label, exact=True).first.click()
+
+
 def assess(page,role,event,values):
     tile = open_hub(page).filter(has_text="My pending scorecards")
     expect(tile).to_contain_text("1", timeout=45000)
@@ -143,7 +150,16 @@ with sync_playwright() as pw:
         for key in ("a", "b", "other"):
             tile = open_hub(pages[key]).filter(has_text="My pending scorecards")
             expect(tile).to_contain_text("0", timeout=45000)
-        result={"hub_verified": True, "event":event,"cards":{k:{"state":v[0]["state"],"marks":v[1]} for k,v in ready.items()},
+        for label, item in (("Vacancy requests", "QA Inventory Officer"), ("Applications", "QA Interview Candidate"),
+                            ("Confirmed shortlist", "QA Interview Candidate"), ("Submitted panel scorecards", fix["people"]["b"]["name"])):
+            open_recruitment_menu(hr, label)
+            expect(hr.locator(".o_content").get_by_text(item, exact=True).first).to_be_visible(timeout=30000)
+        open_recruitment_menu(pages["a"], "My Panel Scorecards")
+        expect(pages["a"].locator("tr.o_data_row")).to_have_count(1)
+        expect(pages["a"].locator("tr.o_data_row")).to_contain_text("Submitted")
+        pages["a"].locator(".o_main_navbar").get_by_text("Recruitment", exact=True).click()
+        expect(pages["a"].get_by_text("Submitted panel scorecards", exact=True)).not_to_be_visible()
+        result={"hub_verified": True, "recruitment_menu_verified": True, "event":event,"cards":{k:{"state":v[0]["state"],"marks":v[1]} for k,v in ready.items()},
                 "hr_visible_before":0,"hr_visible_after":2,"unassigned_visible":0}
         (OUT/"results.json").write_text(json.dumps(result,indent=2))
         print("Verified native calendar meeting, two private scorecards, zero and decimal scores, and HR review.")
