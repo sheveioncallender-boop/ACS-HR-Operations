@@ -9,6 +9,15 @@
                          help="Choose the recruitment officer who authorises vacancy requests for this company.">
                     <field name="acs_vacancy_approver_id" domain="[('share', '=', False), ('company_ids', 'in', [company_id])]" options="{'no_create': True}"/>
                 </setting>
+                <setting string="AI evidence review" company_dependent="1" groups="base.group_system"
+                         help="Enable only an ACS-authorised service. It receives approved criteria and text from application responses and CVs to locate relevant passages.">
+                    <field name="acs_semantic_enabled"/>
+                    <div class="content-group" invisible="not acs_semantic_enabled">
+                        <label for="acs_semantic_url"/><field name="acs_semantic_url" placeholder="https://service.example/v1/embeddings"/>
+                        <label for="acs_semantic_model"/><field name="acs_semantic_model"/>
+                        <label for="acs_semantic_token"/><field name="acs_semantic_token" password="True"/>
+                    </div>
+                </setting>
             </xpath>
         </field>
     </record>

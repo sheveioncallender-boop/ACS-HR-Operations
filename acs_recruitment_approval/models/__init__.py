@@ -1,1 +1,1 @@
-from . import hr_job, settings, hr_applicant
+from . import hr_job, settings, hr_applicant, shortlist

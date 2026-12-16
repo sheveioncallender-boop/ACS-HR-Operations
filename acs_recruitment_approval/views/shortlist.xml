@@ -1,0 +1,55 @@
+<odoo>
+    <record id="applicant_shortlist_form" model="ir.ui.view">
+        <field name="name">ACS shortlist review</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="acs_recruitment_approval.applicant_responses_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='acs_application']" position="after">
+                <page name="acs_shortlist" string="Shortlist Review" invisible="not acs_application_lang_id" groups="hr_recruitment.group_hr_recruitment_user">
+                    <field name="acs_review_current" invisible="1"/>
+                    <group><group>
+                        <field name="acs_review_status" widget="badge"/>
+                        <field name="acs_review_method" invisible="not acs_review_method"/>
+                    </group><group invisible="not acs_review_by">
+                        <field name="acs_review_by"/><field name="acs_review_at"/>
+                    </group></group>
+                    <div class="alert alert-warning" invisible="acs_review_current or acs_review_status == 'open'">Source information has changed. Start a fresh review before using this decision.</div>
+                    <div class="d-flex flex-wrap gap-2 mb-3" invisible="acs_review_status in ('held','shortlisted') and acs_review_current">
+                        <button type="object" name="action_acs_suggest" string="Find evidence with AI" class="btn-primary"/>
+                        <button type="object" name="action_acs_manual" string="Start manual review" class="btn-secondary"/>
+                    </div>
+                    <div invisible="acs_review_status == 'open'">
+                        <label for="acs_review_evidence"/>
+                        <div class="text-muted mb-2">Check the quoted passages against the original answers and CV. Similar wording can include a denial or an incomplete claim.</div>
+                        <field name="acs_review_evidence" nolabel="1"/>
+                        <label for="acs_review_note"/>
+                        <field name="acs_review_note" placeholder="Record how the evidence supports your decision, including anything still to verify." readonly="acs_review_status != 'draft'"/>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="object" name="action_acs_confirm_shortlist" string="Confirm shortlist" class="btn-primary" invisible="acs_review_status != 'draft' or not acs_review_current"/>
+                            <button type="object" name="action_acs_hold" string="Hold for review" class="btn-secondary" invisible="acs_review_status != 'draft' or not acs_review_current"/>
+                            <button type="object" name="action_acs_reopen_shortlist" string="Reopen decision" class="btn-secondary" invisible="acs_review_status not in ('held','shortlisted')"/>
+                        </div>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="applicant_shortlist_search" model="ir.ui.view">
+        <field name="name">ACS confirmed shortlist filter</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_search_bis"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="acs_confirmed_shortlist" string="Confirmed shortlist" domain="[('acs_review_status','=','shortlisted'),('acs_review_current','=',True)]" groups="hr_recruitment.group_hr_recruitment_user"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="stage_shortlist_form" model="ir.ui.view">
+        <field name="name">ACS shortlist stage requirement</field>
+        <field name="model">hr.recruitment.stage</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_recruitment_stage_form"/>
+        <field name="arch" type="xml">
+            <field name="hired_stage" position="after"><field name="acs_require_shortlist"/></field>
+        </field>
+    </record>
+</odoo>

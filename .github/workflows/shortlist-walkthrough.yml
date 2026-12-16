@@ -1,0 +1,56 @@
+name: Isolated shortlist review walkthrough
+on:
+  workflow_dispatch:
+  push:
+    branches: ["qa/shortlist-review"]
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable Odoo and PostgreSQL
+        shell: bash
+        run: |
+          set -eu
+          pass=$(openssl rand -hex 24)
+          echo "::add-mask::$pass"
+          echo "QA_PASSWORD=$pass" >> "$GITHUB_ENV"
+          docker network create acs-screens
+          docker run -d --network acs-screens --name pg -e POSTGRES_USER=odoo -e POSTGRES_PASSWORD="$pass" -e POSTGRES_DB=postgres postgres:16
+          for t in {1..60}; do docker exec pg pg_isready -h 127.0.0.1 -U odoo && break; sleep 1; done
+          docker exec pg createdb -U odoo acs_vacancy_qa
+          docker run -d --name odoo --network acs-screens -p 127.0.0.1:8069:8069 -e HOST=pg -e USER=odoo -e PASSWORD="$pass" -e QA_PASSWORD="$pass" -v "$GITHUB_WORKSPACE:/mnt/extra-addons:ro" odoo:19.0 odoo -d acs_vacancy_qa -i acs_recruitment_approval --without-demo=all --max-cron-threads=0
+          docker run -d --name semantic --network container:odoo -e HF_HUB_DISABLE_XET=1 \
+            -v "$GITHUB_WORKSPACE/.github/qa/shortlist:/qa:ro" python:3.11-slim \
+            sh -ec 'pip --disable-pip-version-check install -q fastembed==0.7.4 && python /qa/service.py'
+          for t in {1..160}; do curl -fsS 'http://127.0.0.1:8069/web/login?db=acs_vacancy_qa' -o /dev/null 2>/dev/null && break; sleep 2; done
+          docker run -d --name mailbox --network acs-screens -p 127.0.0.1:8025:8025 axllent/mailpit:latest
+          docker exec -i odoo /entrypoint.sh odoo shell -d acs_vacancy_qa --no-http < .github/qa/vacancy/seed.py
+          docker exec -i odoo /entrypoint.sh odoo shell -d acs_vacancy_qa --no-http < .github/qa/applicant/seed.py
+          docker exec -i odoo /entrypoint.sh odoo shell -d acs_vacancy_qa --no-http < .github/qa/shortlist/seed.py
+          docker cp odoo:/tmp/fixture.json fixture.json
+          for t in {1..100}; do
+            docker exec odoo python3 -c 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8099/ready",timeout=1)' 2>/dev/null && break
+            if [ "$(docker inspect -f '{{.State.Running}}' semantic)" != true ]; then docker logs --tail 12 semantic; exit 1; fi
+            sleep 3
+          done
+          docker exec odoo python3 -c 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8099/ready")'
+      - name: Review evidence and confirm or hold in Chrome
+        run: |
+          python -m pip install 'playwright==1.56.0'
+          export CHROME_BIN=$(command -v google-chrome)
+          python .github/qa/shortlist/walkthrough.py
+      - name: Show test diagnostics on failure
+        if: failure()
+        run: |
+          docker logs --tail 65 odoo 2>&1
+          docker logs --tail 16 semantic 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shortlist-review-screens
+          path: evidence/
+          retention-days: 7

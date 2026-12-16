@@ -1,1 +1,1 @@
-from . import test_vacancy, test_application
+from . import test_vacancy, test_application, test_shortlist
