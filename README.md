@@ -71,3 +71,17 @@ Upgrade **ACS Vacancy Approval** in Apps. Recruitment officers open **Shortlist 
 The service receives criterion lines, application responses and extracted CV passages. The reviewer sees the original quoted text and its source. The initial similarity bands (cosine 0.35 and 0.60) route passages for review only. Verify their usefulness for the agreed model, ACS criteria and languages on staging. Extraction covers text PDFs and DOCX. A scan, unreadable file or shortened source is flagged for manual inspection. The model does not determine an applicant’s eligibility or change the recruitment stage.
 
 HR records its rationale and selects **Confirm shortlist** or **Hold for review**. Use **Confirmed shortlist** in the Applications filters. Set **Require confirmed ACS shortlist** on the stages where ACS requires this decision before entry. Changes to the source material invalidate the current review. The reviewer can reopen a decision and the original rationale remains in the internal applicant history. Before removing the add-on, export the decision fields, rationale and evidence linked to the applicant and vacancy identifiers, then back up the database and filestore.
+
+## Working from ACS HR & Operations
+
+ACS is the staff entry point for the six agreed areas. The build checklist requires a usable route from ACS for each staff task, including review, decisions, reporting and authorised setup. Open the underlying record with the user's normal Odoo access rights. Applicants continue to use the public portal, and external signatories receive their invitations.
+
+### Panel interviews
+
+Upgrade ACS Vacancy Approval, then start in **ACS HR & Operations → My work**. Recruitment officers open **Confirmed shortlist**, select the applicant and choose **Shortlist Review → Schedule panel interview**. Enter the date, duration, location, panel and ACS-approved maximum points per criterion. Odoo creates a private Calendar meeting and a separate scorecard for each panellist. Use the native meeting to reschedule or cancel the interview.
+
+Panellists open **My pending scorecards** from My work. Each approved selection criterion requires a score and a comment. Zero and decimal scores are supported. Submitted scorecards retain the author, marks, comments and submission time. Recruitment officers outside the panel can read completed assessments. An officer who is also a panellist has access only to their own scorecard for that meeting.
+
+The **Recruitment** menu inside ACS also opens vacancy requests, applications, the confirmed shortlist, personal scorecard history and submitted assessments, according to the user's role. Use **Submitted scorecards** on a meeting for its specific submissions.
+
+Before removing the add-on, export company, applicant, meeting and assessor identifiers, criterion snapshots, scores, limits, comments, submission times and states to access-controlled storage. Take a private database and filestore backup to preserve links and documents.
