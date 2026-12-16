@@ -49,6 +49,7 @@ def open_hub(page):
 
 
 def open_recruitment_menu(page, label):
+    print("Opening ACS Recruitment menu item", label, flush=True)
     open_hub(page)
     nav = page.locator(".o_main_navbar")
     nav.get_by_text("Recruitment", exact=True).click(timeout=35000)
