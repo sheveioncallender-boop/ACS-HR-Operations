@@ -38,12 +38,15 @@ class TestPanelInterview(TransactionCase):
         return wizard, event, cards
 
     def test_scheduling_calendar_and_retry(self):
+        self.env["ir.attachment"].create({"name":"QA-private-CV.pdf","raw":b"%PDF-1.4 sample QA bytes",
+                                          "res_model":"hr.applicant","res_id":self.app.id})
         wizard,event,cards=self.schedule()
         self.assertEqual(event.applicant_id, self.app)
         self.assertEqual(len(cards),2)
         self.assertEqual(event.privacy,"private")
         self.assertEqual(set(event.partner_ids.ids),set((self.a.partner_id|self.b.partner_id|self.hr.partner_id|self.app.partner_id).ids))
-        self.assertFalse(self.env["ir.attachment"].search_count([("res_model","=","calendar.event"),("res_id","=",event.id)]))
+        self.assertFalse(self.env["ir.attachment"].search_count([("res_model","=","calendar.event"),("res_id","=",event.id),
+                                                               ("name","=","QA-private-CV.pdf")]))
         self.assertEqual(wizard.action_schedule()["res_id"],event.id)
         self.assertEqual(cards[0].mark_ids.mapped("criterion"),["Count planning","Variance investigation"])
         self.assertEqual(cards.mapped("max_points"),[5,5])
@@ -115,3 +118,25 @@ class TestPanelInterview(TransactionCase):
         event.name="Updated meeting"
         self.assertFalse(event.acs_panel_ids)
         event.unlink()
+
+    def test_panel_selection_and_empty_comment(self):
+        model = self.env["acs.interview.schedule"].with_user(self.hr)
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            model.create({"applicant_id":self.app.id, "max_points":5}).action_schedule()
+        wizard = model.create({"applicant_id":self.app.id, "panel_ids":[Command.set(self.a.ids)], "max_points":0})
+        with self.assertRaises(UserError):
+            wizard.action_schedule()
+        _,_,cards=self.schedule()
+        card=cards[0].with_user(self.a)
+        card.mark_ids.write({"points":"0","comment":"  "})
+        with self.assertRaises(UserError):
+            card.action_submit()
+
+    def test_outside_company_member_excluded(self):
+        other_company=self.env["res.company"].create({"name":"QA Panel Other Company"})
+        outside = new_test_user(self.env,login="qa_panel_outside",groups="base.group_user",
+                                company_id=other_company.id,company_ids=[Command.set(other_company.ids)])
+        wizard=self.env["acs.interview.schedule"].with_user(self.hr).create({
+            "applicant_id":self.app.id,"panel_ids":[Command.set(outside.ids)],"max_points":5})
+        with self.assertRaises((AccessError,UserError)):
+            wizard.action_schedule()

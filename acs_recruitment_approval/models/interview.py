@@ -169,6 +169,9 @@ class Scorecard(models.Model):
         if vals.keys() - {"mark_ids"} or any(cmd[0] != Command.UPDATE for cmd in vals.get("mark_ids", [])):
             raise AccessError(_("Only the existing criterion scores and comments can be edited."))
         self._lock_drafts()
+        updated = {cmd[1] for cmd in vals.get("mark_ids", [])}
+        if any(updated - set(card.mark_ids.ids) for card in self):
+            raise AccessError(_("Each criterion must belong to the scorecard being edited."))
         return super().write(vals)
 
     def action_submit(self):

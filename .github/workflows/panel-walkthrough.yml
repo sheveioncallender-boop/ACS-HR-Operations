@@ -32,6 +32,10 @@ jobs:
           python -m pip install 'playwright==1.56.0'
           export CHROME_BIN=$(command -v google-chrome)
           python .github/qa/panel/walkthrough.py
+      - name: Verify the candidate invitation in the isolated inbox
+        run: |
+          docker exec -i odoo /entrypoint.sh odoo shell -d acs_panel_qa --no-http < .github/qa/panel/send_pending.py
+          python .github/qa/panel/mailbox.py
       - name: Show Odoo diagnostics on failure
         if: failure()
         run: docker logs --tail 85 odoo 2>&1

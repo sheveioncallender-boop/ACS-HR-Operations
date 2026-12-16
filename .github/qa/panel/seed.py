@@ -1,8 +1,10 @@
+import io
 import json
 import os
 from pathlib import Path
 
 from odoo import Command
+from reportlab.pdfgen.canvas import Canvas
 
 assert env.cr.dbname == "acs_panel_qa"
 officer = "hr_recruitment.group_hr_recruitment_user"
@@ -25,6 +27,12 @@ job.action_acs_submit()
 job.with_user(actors["approver"]).action_acs_approve()
 app=env["hr.applicant"].with_user(actors["hr"]).create({"partner_name":"QA Interview Candidate",
     "email_from":"candidate@example.test","job_id":job.id,"acs_application_lang_id":env.ref("base.lang_en").id})
+document=io.BytesIO()
+canvas=Canvas(document)
+canvas.drawString(32,740,"Private synthetic CV for the interview scheduling check.")
+canvas.save()
+cv=env["ir.attachment"].create({"name":"QA-private-CV.pdf","raw":document.getvalue(),"res_model":"hr.applicant","res_id":app.id})
+app.acs_cv_id=cv
 app.action_acs_manual()
 app.acs_review_note="Review completed for the isolated panel test."
 app.action_acs_confirm_shortlist()
