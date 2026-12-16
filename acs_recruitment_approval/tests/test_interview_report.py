@@ -54,7 +54,7 @@ class TestInterviewReport(TransactionCase):
         report = self.report()
         report.action_generate()
         rows = report.snapshot["rows"]
-        self.assertEqual([(r["total"],r["rank"]) for r in rows],[("80.00",1),("80.00",1),("60.00",3),(None,None)])
+        self.assertEqual([(r["total"],r["rank"]) for r in rows],[("80.00",1),("80.00",1),("60.00",3),(None,None)], rows)
         self.assertEqual(rows[-1]["status"],"Interview pending")
         self.assertEqual(rows[1]["details"][0]["maximum"],10)
         with self.assertRaises(UserError):
@@ -67,6 +67,11 @@ class TestInterviewReport(TransactionCase):
         dense.action_generate()
         self.assertEqual([r["rank"] for r in dense.snapshot["rows"]],[1,2,2,3])
         self.assertEqual(report.snapshot["status"],"Provisional")
+        with self.assertRaises(UserError):
+            report.unlink()
+        draft = self.report()
+        draft.unlink()
+        self.assertFalse(draft.exists())
 
     def test_policy_and_shortlist_validation(self):
         self.applicant("A")

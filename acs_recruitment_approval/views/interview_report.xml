@@ -35,11 +35,11 @@
     </record>
     <record id="interview_report_list" model="ir.ui.view">
         <field name="name">Interview reports</field><field name="model">acs.interview.report</field>
-        <field name="arch" type="xml"><list delete="0"><field name="name"/><field name="job_id"/><field name="policy_ref"/><field name="state" widget="badge"/><field name="generated_at"/></list></field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="job_id"/><field name="policy_ref"/><field name="state" widget="badge"/><field name="generated_at"/></list></field>
     </record>
     <record id="interview_report_form" model="ir.ui.view">
         <field name="name">Consolidated interview report</field><field name="model">acs.interview.report</field>
-        <field name="arch" type="xml"><form delete="0" duplicate="0">
+        <field name="arch" type="xml"><form duplicate="0">
             <header>
                 <button name="action_load" type="object" string="Load shortlist and criteria" class="btn-secondary" invisible="state != 'draft'"/>
                 <button name="action_generate" type="object" string="Generate report" class="btn-primary" invisible="state != 'draft' or not weight_ids"/>

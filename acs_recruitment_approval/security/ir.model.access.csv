@@ -2,6 +2,6 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_panel_schedule,Recruitment officers schedule interviews,model_acs_interview_schedule,hr_recruitment.group_hr_recruitment_user,1,1,1,1
 access_panel_card,Interview scorecards,model_acs_interview_scorecard,hr_recruitment.group_hr_recruitment_interviewer,1,1,0,0
 access_panel_mark,Interview criterion marks,model_acs_interview_mark,hr_recruitment.group_hr_recruitment_interviewer,1,1,0,0
-access_interview_report,Interview report,model_acs_interview_report,hr_recruitment.group_hr_recruitment_user,1,1,1,0
+access_interview_report,Interview report,model_acs_interview_report,hr_recruitment.group_hr_recruitment_user,1,1,1,1
 access_interview_weight,Interview weight,model_acs_interview_weight,hr_recruitment.group_hr_recruitment_user,1,1,0,0
 access_interview_entry,Interview entry,model_acs_interview_entry,hr_recruitment.group_hr_recruitment_user,1,1,0,0

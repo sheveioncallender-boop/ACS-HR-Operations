@@ -82,6 +82,11 @@ class InterviewReport(models.Model):
                 report._check_vacancy()
         return result
 
+    @api.ondelete(at_uninstall=False)
+    def _keep_generated_reports(self):
+        for report in self:
+            report._lock_draft()
+
     def _shortlist(self):
         return self.env["hr.applicant"].search([("job_id", "=", self.job_id.id),
             ("acs_review_status", "=", "shortlisted"), ("acs_review_current", "=", True)], order="id")
