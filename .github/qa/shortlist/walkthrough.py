@@ -77,6 +77,17 @@ with sync_playwright() as pw:
                 assert "must confirm" in method(page,"write",[[ident],{"stage_id":config["panel_stage"]}],True)
         ids=method(page,"search",[[["acs_review_status","=","shortlisted"],["acs_review_current","=",True]]])
         assert set(ids)=={config["applications"]["complete"],config["applications"]["french"]}
+        page.goto(f"{BASE}/odoo/action-{config['application_action']}")
+        page.locator("button.o_switch_view.o_list").click(timeout=45000)
+        dropdown=page.locator("button.o_searchview_dropdown_toggler, .o_searchview_dropdown_toggler").first
+        dropdown.click(timeout=45000)
+        page.get_by_text("Confirmed shortlist",exact=True).filter(visible=True).last.click()
+        page.keyboard.press("Escape")
+        expect(page.get_by_text("QA Applicant A",exact=True).first).to_be_visible()
+        expect(page.get_by_text("QA Applicant C",exact=True).first).to_be_visible()
+        expect(page.get_by_text("QA Applicant B",exact=True)).to_have_count(0)
+        expect(page.get_by_text("QA Applicant D",exact=True)).to_have_count(0)
+        page.screenshot(path=OUT/"07-confirmed-list.png",animations="disabled")
         (OUT/"results.json").write_text(json.dumps(log,indent=2,ensure_ascii=False))
         print("Complete and incomplete applications verified with the multilingual model and separate human decisions.")
     except Exception:
