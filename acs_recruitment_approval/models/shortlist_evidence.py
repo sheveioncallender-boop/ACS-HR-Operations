@@ -13,6 +13,9 @@ from odoo.exceptions import UserError
 from odoo.tools.pdf import PdfReader
 
 
+NEGATION = re.compile(r"\b(no|not|never|without|lack|lacks|pas|jamais|sans|aucun|aucune|nunca|sin|carezco)\b", re.I)
+
+
 def criteria(job):
     return [(kind, line.strip().lstrip("•- ").strip()) for kind, value in
             (("Eligibility", job.acs_eligibility), ("Selection", job.acs_selection))
@@ -26,7 +29,7 @@ def cv_text(attachment):
         stream = io.BytesIO(attachment.raw)
         if attachment.name.lower().endswith(".pdf"):
             pages = PdfReader(stream).pages
-            text = "\n".join((p.extract_text() or "") for p in list(pages)[:30])
+            text = "\n".join((p.extract_text() or "") for p in (pages[i] for i in range(min(len(pages), 30))))
             partial = len(pages) > 30
         elif attachment.name.lower().endswith(".docx"):
             with zipfile.ZipFile(stream) as archive:
@@ -96,7 +99,9 @@ def evidence_report(app, rules):
     if not rules or len(rules) > 30:
         raise UserError(_("Review the approved criteria manually. AI evidence review supports 1 to 30 criterion lines."))
     cv, warning = cv_text(app.acs_cv_id)
-    notes = [warning] if warning else []
+    notes = [f"Submitted CV: {app.acs_cv_id.name}"] if app.acs_cv_id else []
+    if warning:
+        notes.append(warning)
     snippets = []
     for name, value in (("Eligibility response", app.acs_eligibility_answer),
                         ("Selection response", app.acs_selection_answer), ("CV", cv)):
@@ -123,6 +128,8 @@ def evidence_report(app, rules):
                 sections.append(f"{source} — no close passage surfaced. Check the original.")
             else:
                 flag = "Possible supporting passage" if similarity >= 0.60 else "Uncertain match"
+                if NEGATION.search(quote):
+                    flag = "Uncertain wording — verify the statement"
                 sections.append(f"{label} · {flag}\n“{quote}”")
         sections.append("")
     return "\n".join(notes + ([""] if notes else []) + sections).strip()

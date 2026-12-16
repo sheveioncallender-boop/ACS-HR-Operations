@@ -35,26 +35,29 @@ with sync_playwright() as pw:
     login=call(page,"/web/session/authenticate",{"db":"acs_vacancy_qa","login":config["logins"]["requester"],"password":os.environ["QA_PASSWORD"]})
     assert login["result"]["uid"] == config["actors"]["requester"]
     try:
+        titles = {"complete": "Experience managing a warehouse inventory.", "uncertain": "Experience managing a warehouse inventory.",
+                  "french":"Expérience en gestion des stocks d’un entrepôt.", "spanish":"Experiencia en gestión de inventarios de almacén."}
         for case,ident in config["applications"].items():
             page.goto(f"{BASE}/odoo/action-{config['application_action']}/{ident}")
             page.get_by_role("tab",name="Shortlist Review").click(timeout=90000)
             start=read(page,ident)
             page.get_by_role("button",name="Find evidence with AI").click()
             field=page.locator(".o_field_widget[name=acs_review_evidence]")
-            expect(field).to_contain_text("Experience managing a warehouse inventory.",timeout=70000)
+            expect(field).to_contain_text(titles[case],timeout=70000)
             draft=read(page,ident)
             assert draft["acs_review_status"]=="draft" and not draft["acs_review_by"] and draft["stage_id"]==start["stage_id"]
-            if case=="complete":
+            if case in ("complete","french"):
                 expect(field).to_contain_text("CV · Possible supporting passage")
-                expect(field).to_contain_text("investigated discrepancies")
-                capture(page,"01-ai-evidence")
+                expect(field).to_contain_text("investigated discrepancies" if case=="complete" else "analyse des écarts")
+                capture(page,"01-ai-evidence" if case=="complete" else "05-french")
                 assert "must confirm" in method(page,"write",[[ident],{"stage_id":config["panel_stage"]}],True)
                 note="Verified inventory responsibility and count coordination against the original CV and both answers."
                 target,button="shortlisted","Confirm shortlist"
             else:
                 expect(field).to_contain_text("No readable CV text")
-                expect(field).to_contain_text("no experience managing warehouse inventory")
-                capture(page,"03-uncertain")
+                expect(field).to_contain_text("Uncertain wording")
+                expect(field).to_contain_text("no experience managing warehouse inventory" if case=="uncertain" else "No tengo experiencia")
+                capture(page,"03-uncertain" if case=="uncertain" else "06-spanish")
                 note="The applicant explicitly reports no warehouse inventory experience. The CV has no readable text. Review the original and clarify before proceeding."
                 target,button="held","Hold for review"
             page.locator("textarea[id^=acs_review_note]").fill(note)
@@ -63,16 +66,17 @@ with sync_playwright() as pw:
             final=read(page,ident)
             assert final["acs_review_status"]==target and final["acs_review_by"][0]==login["result"]["uid"] and final["acs_review_note"]==note
             assert final["stage_id"]==start["stage_id"] and final["acs_review_current"]
-            capture(page,"02-confirmed" if case=="complete" else "04-held")
+            if case in ("complete","uncertain"):
+                capture(page,"02-confirmed" if case=="complete" else "04-held")
             log[case]={"applicant":ident,"stage_before":start["stage_id"][1],"stage_after_decision":final["stage_id"][1],
                        "human_decision":target,"rationale":note,"evidence":draft["acs_review_evidence"],"method":draft["acs_review_method"]}
-            if case=="complete":
+            if case in ("complete","french"):
                 method(page,"write",[[ident],{"stage_id":config["panel_stage"]}])
                 assert read(page,ident)["stage_id"][0]==config["panel_stage"]
             else:
                 assert "must confirm" in method(page,"write",[[ident],{"stage_id":config["panel_stage"]}],True)
         ids=method(page,"search",[[["acs_review_status","=","shortlisted"],["acs_review_current","=",True]]])
-        assert ids==[config["applications"]["complete"]]
+        assert set(ids)=={config["applications"]["complete"],config["applications"]["french"]}
         (OUT/"results.json").write_text(json.dumps(log,indent=2,ensure_ascii=False))
         print("Complete and incomplete applications verified with the multilingual model and separate human decisions.")
     except Exception:

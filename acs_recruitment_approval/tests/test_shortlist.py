@@ -106,3 +106,15 @@ class TestShortlist(TransactionCase):
         self.assertFalse(self.app.acs_review_current)
         self.assertFalse(self.env["hr.applicant"].search_count([
             ("id","=",self.app.id), ("acs_review_status","=","shortlisted"), ("acs_review_current","=",True)]))
+
+    def test_negative_answer_and_manual_override(self):
+        self.app.acs_eligibility_answer = "I have no experience managing warehouse inventory."
+        self.app.acs_selection_answer = False
+        with patch("odoo.addons.acs_recruitment_approval.models.shortlist_evidence.embeddings", return_value=[[1.0],[1.0]]):
+            report = evidence_report(self.app, [("Eligibility","Warehouse inventory experience")])
+        self.assertIn("Uncertain wording", report)
+        self.assertIn(self.app.acs_eligibility_answer, report)
+        self.app.action_acs_manual()
+        self.app.acs_review_note = "Check the original documents."
+        self.app.action_acs_manual()
+        self.assertEqual(self.app.acs_review_note, "Check the original documents.")

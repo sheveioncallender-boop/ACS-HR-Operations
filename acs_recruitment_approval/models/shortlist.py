@@ -102,9 +102,11 @@ class Applicant(models.Model):
         else:
             method = _("Manual review")
             evidence = "\n\n".join(f"{kind} — {line}" for kind, line in rules)
+        current_hash = self._input_hash()
+        note = self.acs_review_note if self.acs_review_hash == current_hash else False
         super().write({"acs_review_status": "draft", "acs_review_evidence": evidence, "acs_review_method": method,
-                       "acs_review_hash": self._input_hash(), "acs_review_by": False, "acs_review_at": False,
-                       "acs_review_note": False})
+                       "acs_review_hash": current_hash, "acs_review_by": False, "acs_review_at": False,
+                       "acs_review_note": note})
         return True
 
     def action_acs_suggest(self):
