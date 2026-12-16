@@ -1,0 +1,12 @@
+<odoo>
+    <record id="panel_card_visibility" model="ir.rule">
+        <field name="name">Private panel scorecards in active companies</field>
+        <field name="model_id" ref="model_acs_interview_scorecard"/>
+        <field name="domain_force">[('company_id','in',company_ids)] + (['|', ('user_id','=',user.id), '&amp;', ('state','=','submitted'), ('event_id.acs_panel_ids','not in',[user.id])] if user.has_group('hr_recruitment.group_hr_recruitment_user') else [('user_id','=',user.id)])</field>
+    </record>
+    <record id="panel_mark_visibility" model="ir.rule">
+        <field name="name">Private panel criterion marks in active companies</field>
+        <field name="model_id" ref="model_acs_interview_mark"/>
+        <field name="domain_force">[('card_id.company_id','in',company_ids)] + (['|', ('card_id.user_id','=',user.id), '&amp;', ('card_id.state','=','submitted'), ('card_id.event_id.acs_panel_ids','not in',[user.id])] if user.has_group('hr_recruitment.group_hr_recruitment_user') else [('card_id.user_id','=',user.id)])</field>
+    </record>
+</odoo>
