@@ -23,15 +23,20 @@ jobs:
           for t in {1..60}; do docker exec pg pg_isready -h 127.0.0.1 -U odoo && break; sleep 1; done
           docker exec pg createdb -U odoo acs_vacancy_qa
           docker run -d --name odoo --network acs-screens -p 127.0.0.1:8069:8069 -e HOST=pg -e USER=odoo -e PASSWORD="$pass" -e QA_PASSWORD="$pass" -v "$GITHUB_WORKSPACE:/mnt/extra-addons:ro" odoo:19.0 odoo -d acs_vacancy_qa -i acs_recruitment_approval --without-demo=all --max-cron-threads=0
-          docker run -d --name semantic --network container:odoo -e HF_HUB_DISABLE_XET=1 \
-            -v "$GITHUB_WORKSPACE/.github/qa/shortlist:/qa:ro" python:3.11-slim \
-            sh -ec 'pip --disable-pip-version-check install -q fastembed==0.7.4 && python /qa/service.py'
           for t in {1..160}; do curl -fsS 'http://127.0.0.1:8069/web/login?db=acs_vacancy_qa' -o /dev/null 2>/dev/null && break; sleep 2; done
           docker run -d --name mailbox --network acs-screens -p 127.0.0.1:8025:8025 axllent/mailpit:latest
           docker exec -i odoo /entrypoint.sh odoo shell -d acs_vacancy_qa --no-http < .github/qa/vacancy/seed.py
           docker exec -i odoo /entrypoint.sh odoo shell -d acs_vacancy_qa --no-http < .github/qa/applicant/seed.py
           docker exec -i odoo /entrypoint.sh odoo shell -d acs_vacancy_qa --no-http < .github/qa/shortlist/seed.py
           docker cp odoo:/tmp/fixture.json fixture.json
+          # Reload the HTTP worker after the separate shell installs the website languages.
+          docker restart odoo
+          for t in {1..60}; do curl -fsS 'http://127.0.0.1:8069/fr/jobs' -o /dev/null 2>/dev/null && break; sleep 1; done
+          curl -fsS 'http://127.0.0.1:8069/fr/jobs' -o /dev/null
+          curl -fsS 'http://127.0.0.1:8069/es/jobs' -o /dev/null
+          docker run -d --name semantic --network container:odoo -e HF_HUB_DISABLE_XET=1 \
+            -v "$GITHUB_WORKSPACE/.github/qa/shortlist:/qa:ro" python:3.11-slim \
+            sh -ec 'pip --disable-pip-version-check install -q fastembed==0.7.4 && python /qa/service.py'
           for t in {1..100}; do
             docker exec odoo python3 -c 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8099/ready",timeout=1)' 2>/dev/null && break
             if [ "$(docker inspect -f '{{.State.Running}}' semantic)" != true ]; then docker logs --tail 12 semantic; exit 1; fi
