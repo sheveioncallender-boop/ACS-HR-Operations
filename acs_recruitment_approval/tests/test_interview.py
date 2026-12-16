@@ -138,5 +138,20 @@ class TestPanelInterview(TransactionCase):
                                 company_id=other_company.id,company_ids=[Command.set(other_company.ids)])
         wizard=self.env["acs.interview.schedule"].with_user(self.hr).create({
             "applicant_id":self.app.id,"panel_ids":[Command.set(outside.ids)],"max_points":5})
-        with self.assertRaises((AccessError,UserError)):
+        with self.assertRaises(UserError):
             wizard.action_schedule()
+
+    def test_my_work_opens_each_roles_records(self):
+        _, _, cards = self.schedule()
+        queue = self.env.ref("acs_recruitment_approval.queue_my_panel")
+        shortlist = self.env.ref("acs_recruitment_approval.queue_confirmed_shortlist")
+        for user in (self.a, self.b, self.other):
+            own = queue.with_user(user)
+            action = own.action_open_records()
+            records = self.env[action["res_model"]].with_user(user).search(action["domain"])
+            self.assertEqual(own.record_count, len(records))
+            self.assertEqual(records, cards.filtered(lambda card: card.user_id == user))
+        with self.assertRaises(AccessError):
+            shortlist.with_user(self.a).action_open_records()
+        action = shortlist.with_user(self.hr).action_open_records()
+        self.assertIn(self.app, self.env[action["res_model"]].with_user(self.hr).search(action["domain"]))

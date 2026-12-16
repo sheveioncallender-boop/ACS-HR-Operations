@@ -43,8 +43,17 @@ def save_if_needed(page):
         expect(save).not_to_be_visible()
 
 
+def open_hub(page):
+    page.goto(BASE+f"/odoo/action-{fix['hub_action']}?menu_id={fix['hub_menu']}")
+    return page.locator(".o_kanban_record button")
+
+
 def assess(page,role,event,values):
-    page.goto(BASE+f"/odoo/action-{fix['cards_action']}")
+    tile = open_hub(page).filter(has_text="My pending scorecards")
+    expect(tile).to_contain_text("1", timeout=45000)
+    if role == "a":
+        page.locator(".o_kanban_renderer").screenshot(path=OUT/"00-my-work.png", animations="disabled")
+    tile.click()
     row=page.locator("tr.o_data_row")
     expect(row).to_have_count(1,timeout=45000)
     row.click()
@@ -83,7 +92,10 @@ with sync_playwright() as pw:
             assert auth["result"]["uid"]==actor["uid"]
             pages[key]=p
         hr=pages["hr"]
-        hr.goto(BASE+f"/odoo/action-{fix['app_action']}/{fix['app']}")
+        tile = open_hub(hr).filter(has_text="Confirmed shortlist")
+        expect(tile).to_contain_text("1", timeout=60000)
+        tile.click()
+        hr.get_by_text("QA Interview Candidate", exact=True).first.click(timeout=40000)
         hr.get_by_role("tab",name="Shortlist Review").click(timeout=75000)
         hr.get_by_role("button",name="Schedule panel interview",exact=True).click()
         dialog=hr.get_by_role("dialog")
@@ -128,7 +140,10 @@ with sync_playwright() as pw:
                 expect(hrows).to_have_count(2)
         assert cards(pages["other"],event["id"])==[]
         assert all(len(cards(pages[k],event["id"]))==1 for k in ("a","b"))
-        result={"event":event,"cards":{k:{"state":v[0]["state"],"marks":v[1]} for k,v in ready.items()},
+        for key in ("a", "b", "other"):
+            tile = open_hub(pages[key]).filter(has_text="My pending scorecards")
+            expect(tile).to_contain_text("0", timeout=45000)
+        result={"hub_verified": True, "event":event,"cards":{k:{"state":v[0]["state"],"marks":v[1]} for k,v in ready.items()},
                 "hr_visible_before":0,"hr_visible_after":2,"unassigned_visible":0}
         (OUT/"results.json").write_text(json.dumps(result,indent=2))
         print("Verified native calendar meeting, two private scorecards, zero and decimal scores, and HR review.")

@@ -40,5 +40,6 @@ env.cr.commit()
 Path("/tmp/fixture.json").write_text(json.dumps({
     "people":{k:{"uid":v.id,"login":v.login,"name":v.name} for k,v in actors.items()},
     "app":app.id,"app_action":env.ref("hr_recruitment.crm_case_categ0_act_job").id,
-    "cards_action":env.ref("acs_recruitment_approval.panel_cards_action").id,
+    "hub_action":env.ref("acs_hr_operations.action_acs_my_work").id,
+    "hub_menu":env.ref("acs_hr_operations.menu_acs_root").id,
 }))

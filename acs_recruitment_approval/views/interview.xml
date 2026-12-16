@@ -76,4 +76,42 @@
     </record>
     <menuitem name="My Panel Scorecards" id="menu_panel_cards" parent="hr_recruitment.menu_crm_case_categ0_act_job"
         action="panel_cards_action" groups="hr_recruitment.group_hr_recruitment_interviewer" sequence="5"/>
+    <record id="acs_vacancies_action" model="ir.actions.act_window">
+        <field name="name">Vacancy requests</field>
+        <field name="res_model">hr.job</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('company_id','in',[False,allowed_company_ids[0]])]</field>
+    </record>
+    <record id="acs_shortlist_action" model="ir.actions.act_window">
+        <field name="name">Confirmed shortlist</field>
+        <field name="res_model">hr.applicant</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('acs_review_status','=','shortlisted'),('acs_review_current','=',True),('company_id','in',[False,allowed_company_ids[0]])]</field>
+    </record>
+    <record id="acs_submissions_action" model="ir.actions.act_window">
+        <field name="name">Submitted panel scorecards</field>
+        <field name="res_model">acs.interview.scorecard</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('company_id','=',allowed_company_ids[0]),('state','=','submitted')]</field>
+    </record>
+    <menuitem id="menu_acs_recruitment" parent="acs_hr_operations.menu_acs_root" name="Recruitment" sequence="25"/>
+    <menuitem id="menu_acs_vacancies" parent="menu_acs_recruitment" name="Vacancy requests" action="acs_vacancies_action" sequence="10" groups="hr_recruitment.group_hr_recruitment_user"/>
+    <menuitem id="menu_acs_applicants" parent="menu_acs_recruitment" name="Applications" action="hr_recruitment.crm_case_categ0_act_job" sequence="20" groups="hr_recruitment.group_hr_recruitment_user"/>
+    <menuitem id="menu_acs_shortlist" parent="menu_acs_recruitment" name="Confirmed shortlist" action="acs_shortlist_action" sequence="30" groups="hr_recruitment.group_hr_recruitment_user"/>
+    <menuitem id="menu_acs_my_panel" parent="menu_acs_recruitment" name="My Panel Scorecards" action="panel_cards_action" sequence="40" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
+    <menuitem id="menu_acs_submissions" parent="menu_acs_recruitment" name="Submitted panel scorecards" action="acs_submissions_action" sequence="50" groups="hr_recruitment.group_hr_recruitment_user"/>
+    <record id="queue_confirmed_shortlist" model="acs.work.queue">
+        <field name="name">Confirmed shortlist</field>
+        <field name="sequence">21</field>
+        <field name="action_xmlid">acs_recruitment_approval.acs_shortlist_action</field>
+        <field name="domain">[('company_id','in',[False,company_id]),('acs_review_status','=','shortlisted'),('acs_review_current','=',True)]</field>
+        <field name="group_id" ref="hr_recruitment.group_hr_recruitment_user"/>
+    </record>
+    <record id="queue_my_panel" model="acs.work.queue">
+        <field name="name">My pending scorecards</field>
+        <field name="sequence">22</field>
+        <field name="action_xmlid">acs_recruitment_approval.panel_cards_action</field>
+        <field name="domain">[('company_id','=',company_id),('user_id','=',uid),('state','=','draft'),('event_id.active','=',True)]</field>
+        <field name="group_id" ref="hr_recruitment.group_hr_recruitment_interviewer"/>
+    </record>
 </odoo>
