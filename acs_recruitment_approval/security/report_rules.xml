@@ -1,0 +1,17 @@
+<odoo>
+    <record id="rule_interview_report" model="ir.rule">
+        <field name="name">Officer’s private interview report</field>
+        <field name="model_id" ref="model_acs_interview_report"/>
+        <field name="domain_force">[('company_id','in',company_ids),('create_uid','=',user.id)]</field>
+    </record>
+    <record id="rule_interview_weight" model="ir.rule">
+        <field name="name">Officer’s private interview weight</field>
+        <field name="model_id" ref="model_acs_interview_weight"/>
+        <field name="domain_force">[('report_id.company_id','in',company_ids),('report_id.create_uid','=',user.id)]</field>
+    </record>
+    <record id="rule_interview_entry" model="ir.rule">
+        <field name="name">Officer’s private interview entry</field>
+        <field name="model_id" ref="model_acs_interview_entry"/>
+        <field name="domain_force">[('report_id.company_id','in',company_ids),('report_id.create_uid','=',user.id)]</field>
+    </record>
+</odoo>

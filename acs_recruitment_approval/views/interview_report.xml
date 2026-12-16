@@ -1,0 +1,80 @@
+<odoo>
+    <template id="interview_result_tables">
+        <div class="acs_interview_results">
+            <h3>Candidate ranking</h3>
+            <p><strong t-out="data['status']"/> · <span t-out="data['complete']"/> of <span t-out="data['count']"/> candidates complete</p>
+            <table class="table table-sm table-bordered"><thead><tr><th>Rank</th><th>Candidate</th><th>Scorecards</th><th>Overall (%)</th><th>Status</th></tr></thead>
+                <tbody><tr t-foreach="data['rows']" t-as="row">
+                    <td t-out="row['rank'] or '—'"/><td t-out="row['candidate']"/>
+                    <td><span t-out="row['submitted']"/> / <span t-out="row['expected']"/></td>
+                    <td t-out="row['total'] if row['total'] is not None else '—'"/><td t-out="row['status']"/>
+                </tr></tbody>
+            </table>
+            <h3>Criterion scores</h3>
+            <t t-foreach="data['rows']" t-as="row">
+                <h5 t-out="row['candidate']"/>
+                <p t-if="not row['details']">No submitted scores.</p>
+                <table t-else="" class="table table-sm table-bordered"><thead><tr><th>Panellist</th><th>Criterion</th><th>Weight (%)</th><th>Score</th><th>Maximum</th></tr></thead>
+                    <tbody><tr t-foreach="row['details']" t-as="mark"><td t-out="mark['panellist']"/><td t-out="mark['criterion']"/><td t-out="mark['weight']"/><td t-out="mark['score']"/><td t-out="mark['maximum']"/></tr></tbody>
+                </table>
+            </t>
+        </div>
+    </template>
+    <template id="interview_report_pdf">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-if="o.state == 'generated'" t-call="web.external_layout">
+            <div class="page">
+                <h2 t-field="o.name"/><p><strong t-field="o.job_id"/> · <span t-field="o.generated_at"/></p>
+                <p>Scoring policy: <span t-field="o.policy_ref"/><br/>Tied totals: <span t-field="o.tie_rule"/><br/>Incomplete scores: <span t-field="o.missing_rule"/></p>
+                <t t-call="acs_recruitment_approval.interview_result_tables"><t t-set="data" t-value="o.snapshot"/></t>
+            </div>
+        </t></t></t>
+    </template>
+    <record id="interview_report_print" model="ir.actions.report">
+        <field name="name">Consolidated interview report</field><field name="model">acs.interview.report</field>
+        <field name="report_type">qweb-pdf</field><field name="report_name">acs_recruitment_approval.interview_report_pdf</field>
+    </record>
+    <record id="interview_report_list" model="ir.ui.view">
+        <field name="name">Interview reports</field><field name="model">acs.interview.report</field>
+        <field name="arch" type="xml"><list delete="0"><field name="name"/><field name="job_id"/><field name="policy_ref"/><field name="state" widget="badge"/><field name="generated_at"/></list></field>
+    </record>
+    <record id="interview_report_form" model="ir.ui.view">
+        <field name="name">Consolidated interview report</field><field name="model">acs.interview.report</field>
+        <field name="arch" type="xml"><form delete="0" duplicate="0">
+            <header>
+                <button name="action_load" type="object" string="Load shortlist and criteria" class="btn-secondary" invisible="state != 'draft'"/>
+                <button name="action_generate" type="object" string="Generate report" class="btn-primary" invisible="state != 'draft' or not weight_ids"/>
+                <button name="%(interview_report_print)d" type="action" string="Print report" invisible="state != 'generated'" class="btn-primary"/>
+                <field name="state" widget="statusbar" statusbar_visible="draft,generated"/>
+            </header>
+            <sheet>
+                <div class="oe_title"><label for="name"/><h1><field name="name" readonly="state != 'draft'" placeholder="Interview report title"/></h1></div>
+                <group><group>
+                    <field name="job_id" domain="[('acs_request_state','=','approved')]" options="{'no_create':True}" readonly="state != 'draft' or weight_ids"/>
+                    <field name="policy_ref" readonly="state != 'draft'"/>
+                </group><group>
+                    <field name="tie_rule" readonly="state != 'draft'"/><field name="missing_rule" readonly="state != 'draft'"/>
+                    <field name="generated_at" invisible="state == 'draft'"/>
+                </group></group>
+                <group invisible="state != 'generated'"><field name="summary_html" widget="html" readonly="1" nolabel="1" colspan="2"/></group>
+                <group string="Criterion weights">
+                    <p class="text-muted" colspan="2">Weights must total 100%. For each criterion the report averages the panellists’ scores as percentages of their maxima, then applies its weight. Totals are rounded to two decimals before ranking. Check the corresponding criterion order across the approved vacancy translations.</p>
+                    <field name="weight_ids" nolabel="1" colspan="2" readonly="state != 'draft'">
+                        <list editable="bottom" create="0" delete="0"><field name="sequence"/><field name="criterion"/><field name="weight"/></list>
+                    </field>
+                </group>
+                <group string="Interviews included">
+                    <p class="text-muted" colspan="2">Load all current shortlisted candidates. If a candidate has several active interviews, select the meeting for the round being reported.</p>
+                    <field name="candidate_ids" nolabel="1" colspan="2" readonly="state != 'draft'">
+                        <list editable="bottom" create="0" delete="0"><field name="applicant_id" options="{'no_open':True}"/>
+                            <field name="event_id" options="{'no_create':True}" domain="[('applicant_id','=',applicant_id),('acs_panel_ids','!=',False),('active','=',True)]"/></list>
+                    </field>
+                </group>
+            </sheet>
+        </form></field>
+    </record>
+    <record id="interview_reports_action" model="ir.actions.act_window">
+        <field name="name">Interview reports</field><field name="res_model">acs.interview.report</field><field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_interview_reports" parent="menu_acs_recruitment" name="Interview reports" action="interview_reports_action"
+        groups="hr_recruitment.group_hr_recruitment_user" sequence="60"/>
+</odoo>
