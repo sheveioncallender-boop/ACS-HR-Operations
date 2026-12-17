@@ -52,6 +52,12 @@ On an existing database upgrade ACS HR & Operations first, followed by ACS Emplo
 
 Open **HR & Employees → Time Off → My balance and time off** for Odoo's personal balance and calendar. Select **New** to start a request. Use **Overview** for the dashboard cards. The numbered pending card continues to show the employee's own requests awaiting a decision. Approvals, balances and changes of status use the standard Time Off actions. These navigation changes add no business records or export requirements.
 
+### Restricted personnel folders
+
+With ACS Employee Administration and Odoo's employee Documents integration installed, install **ACS Personnel Documents** (technical name `acs_personnel_documents`). Under **HR & Employees → Employee records**, open one employee in the active company. An HR administrator with the necessary Documents rights can select **Actions → Set up restricted personnel folder**. In the native employee folder, open **Restricted Personnel** before uploading a file. Its owner is the user who created it. Internal access and link access start at None. Use native Share to add named ACS-authorised viewers or editors and check individual file permissions.
+
+Running setup again uses the recorded folder, including after a rename. Changed sharing, an archived folder, or a move outside the employee's folder requires review. The action leaves existing access grants untouched. On removal, Odoo retains the native folders, files and sharing settings. Export the employee and folder external IDs before uninstalling and back up the filestore and database. On reinstall, setup can reconnect an accessible, restricted folder under its original name. For renamed folders, restore the employee-to-folder reference before rerunning setup.
+
 ## Vacancy approval
 
 With ACS Recruitment and Online Jobs installed, ACS Vacancy Approval adds a **Vacancy Request** tab to the standard job position. In Recruitment settings, a Settings administrator selects an active recruitment officer for each company. A different officer submits a reason to recruit. The designated officer receives a review activity and approves the request or returns it for revision. Approval records the decision and leaves publication to a user with website publishing rights.
