@@ -1,0 +1,28 @@
+<odoo>
+    <record id="action_my_profile" model="ir.actions.server">
+        <field name="name">My profile</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = env.user.action_get()
+action['res_id'] = env.uid</field>
+    </record>
+
+    <menuitem id="menu_my_profile" name="My profile" parent="acs_hr_operations.menu_acs_hr"
+              action="action_my_profile" groups="base.group_user" sequence="10"/>
+    <menuitem id="menu_directory" name="Staff directory" parent="acs_hr_operations.menu_acs_hr"
+              action="hr.hr_employee_public_action" groups="base.group_user" sequence="20"/>
+    <menuitem id="menu_employees" name="Employee records" parent="acs_hr_operations.menu_acs_hr"
+              action="hr.open_view_employee_list_my" groups="hr.group_hr_user" sequence="30"/>
+
+    <record id="dashboard_profile" model="ir.ui.view">
+        <field name="name">acs.work.queue.kanban.employee.profile</field>
+        <field name="model">acs.work.queue</field>
+        <field name="inherit_id" ref="acs_hr_operations.view_acs_work_queue_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban/header" position="inside">
+                <button name="%(action_my_profile)d" type="action" string="My profile" display="always"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

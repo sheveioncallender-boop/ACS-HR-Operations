@@ -1,0 +1,32 @@
+<odoo>
+    <menuitem id="menu_time_off" name="Time Off" parent="acs_hr_operations.menu_acs_hr" sequence="40">
+        <menuitem id="menu_my_time_off" name="My balance and time off" action="hr_holidays.hr_leave_action_new_request" sequence="10"/>
+        <menuitem id="menu_my_requests" name="My requests" action="hr_holidays.hr_leave_action_my" sequence="20"/>
+        <menuitem id="menu_my_allocations" name="My allocations" action="hr_holidays.hr_leave_allocation_action_my" sequence="30"/>
+    </menuitem>
+    <menuitem id="menu_time_off_management" name="Time Off Management" parent="acs_hr_operations.menu_acs_hr"
+              groups="hr_holidays.group_hr_holidays_responsible" sequence="50">
+        <menuitem id="menu_review_requests" groups="hr_holidays.group_hr_holidays_responsible" name="Review requests" action="hr_holidays.hr_leave_action_action_approve_department" sequence="10"/>
+        <menuitem id="menu_manage_allocations" groups="hr_holidays.group_hr_holidays_responsible" name="Manage allocations" action="hr_holidays.hr_leave_allocation_action_approve_department" sequence="20"/>
+    </menuitem>
+    <menuitem id="menu_time_off_setup" name="Time Off Configuration" parent="acs_hr_operations.menu_acs_hr"
+              groups="hr_holidays.group_hr_holidays_manager" sequence="60">
+        <menuitem id="menu_leave_types" groups="hr_holidays.group_hr_holidays_manager" name="Time off types" action="hr_holidays.open_view_holiday_status" sequence="10"/>
+        <menuitem id="menu_accrual_plans" groups="hr_holidays.group_hr_holidays_manager" name="Accrual plans" action="hr_holidays.open_view_accrual_plans" sequence="20"/>
+        <menuitem id="menu_balance_report" groups="hr_holidays.group_hr_holidays_manager" name="Balance report" action="hr_holidays.action_hr_holidays_by_employee_and_type_report" sequence="30"/>
+    </menuitem>
+
+    <record id="dashboard_time_off" model="ir.ui.view">
+        <field name="name">acs.work.queue.kanban.time.off</field>
+        <field name="model">acs.work.queue</field>
+        <field name="inherit_id" ref="acs_hr_operations.view_acs_work_queue_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban/header" position="inside">
+                <button name="%(hr_holidays.hr_leave_action_new_request)d" type="action"
+                        string="My time off" display="always"/>
+                <button name="%(hr_holidays.hr_leave_action_action_approve_department)d" type="action"
+                        string="Review time off" display="always" groups="hr_holidays.group_hr_holidays_responsible"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

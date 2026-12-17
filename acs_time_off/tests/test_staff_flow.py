@@ -65,3 +65,22 @@ class TestStaffFlow(TestHrHolidaysCommon):
     def test_native_self_service_updates_linked_employee(self):
         self.user_employee.with_user(self.user_employee).write({"private_phone": "QA-0001"})
         self.assertEqual(self.employee_emp.private_phone, "QA-0001")
+
+    def test_hr_menu_uses_native_actions_for_each_role(self):
+        menu = self.env["ir.ui.menu"]
+        personal = self.env.ref("acs_time_off.menu_my_time_off")
+        review = self.env.ref("acs_time_off.menu_review_requests")
+        settings = self.env.ref("acs_time_off.menu_accrual_plans")
+        self.assertEqual(personal.action, self.env.ref("hr_holidays.hr_leave_action_new_request"))
+        self.assertEqual(review.action, self.env.ref("hr_holidays.hr_leave_action_action_approve_department"))
+        for user, can_review, can_configure in [
+            (self.user_employee, False, False),
+            (self.user_responsible, True, False),
+            (self.user_hruser, True, False),
+            (self.user_hrmanager, True, True),
+        ]:
+            with self.subTest(user=user.login):
+                visible = menu.with_user(user)._visible_menu_ids()
+                self.assertIn(personal.id, visible)
+                self.assertEqual(review.id in visible, can_review)
+                self.assertEqual(settings.id in visible, can_configure)

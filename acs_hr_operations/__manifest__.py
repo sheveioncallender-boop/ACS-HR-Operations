@@ -1,6 +1,6 @@
 {
     "name": "ACS HR & Operations",
-    "version": "19.0.1.0.1",
+    "version": "19.0.1.1.0",
     "summary": "Open role-specific work queues in their original Odoo applications",
     "author": "Spxcorp Limited",
     "license": "Other proprietary",

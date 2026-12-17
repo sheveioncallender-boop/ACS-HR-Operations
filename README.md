@@ -46,6 +46,12 @@ Before uninstall, export pending reminder dates with their employee version iden
 
 With Enterprise Appraisals installed, **ACS Employee Appraisal Acknowledgement** integrates automatically. The employee acknowledges receipt after the manager shares the feedback and completes the native review. My work opens pending personal acknowledgements or the HR completion list. Reopening or changing the published assessment clears the current acknowledgement. The employee-authored receipt stays in the native appraisal chatter. Before removing the bridge, export the acknowledgement columns and keep a private database backup for exact restoration. The Enterprise integration tests use an isolated licensed test database and the tag /acs_employee_appraisal.
 
+### HR & Employees navigation
+
+On an existing database upgrade ACS HR & Operations first, followed by ACS Employee Administration and ACS Time Off. The optional integrations add their own entries under **HR & Employees**. Employees can open **My profile**, **Staff directory**, **Time Off → My balance and time off**, **My requests** and **My allocations**. HR officers see **Employee records**. Assigned leave approvers and Time Off officers use **Time Off Management → Review requests**. Time Off administrators have access to types, accrual plans and balance reporting.
+
+**My work** also offers **My profile**, **My time off** and, for authorised roles, **Review time off**. The personal dashboard opens Odoo's balance and calendar, where **New** starts a request. The numbered pending card continues to show the employee's own requests awaiting a decision. Approvals, balances and changes of status use the standard Time Off actions. These navigation changes add no business records or export requirements.
+
 ## Vacancy approval
 
 With ACS Recruitment and Online Jobs installed, ACS Vacancy Approval adds a **Vacancy Request** tab to the standard job position. In Recruitment settings, a Settings administrator selects an active recruitment officer for each company. A different officer submits a reason to recruit. The designated officer receives a review activity and approves the request or returns it for revision. Approval records the decision and leaves publication to a user with website publishing rights.

@@ -84,3 +84,13 @@ class TestEmployeeAdmin(TransactionCase):
             self.version.trial_date_end = self.today + timedelta(days=offset)
             records = self.env["hr.employee"].with_user(self.hr).search(queue.action_open_records()["domain"])
             self.assertEqual(self.employee.id in records.ids, visible)
+
+    def test_profile_opens_current_user_and_personnel_menu_is_restricted(self):
+        self.employee.user_id = self.staff
+        staff_menus = self.env["ir.ui.menu"].with_user(self.staff)._visible_menu_ids()
+        self.assertIn(self.env.ref("acs_employee_admin.menu_my_profile").id, staff_menus)
+        self.assertNotIn(self.env.ref("acs_employee_admin.menu_employees").id, staff_menus)
+        result = self.env.ref("acs_employee_admin.action_my_profile").with_user(self.staff).run()
+        self.assertEqual(result["res_model"], "res.users")
+        self.assertEqual(result["res_id"], self.staff.id)
+        self.assertEqual(result["id"], self.env.ref("hr.res_users_action_my").id)
