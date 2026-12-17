@@ -1,6 +1,6 @@
 # ACS HR & Operations
 
-Spxcorp Limited's Odoo 19 Enterprise add-ons for ACS. The first build adds a native **My work** kanban with shortcuts into Time Off, Recruitment and Inventory. Each card counts the current user's accessible records in the current company (including shared recruitment applications) and opens the same selection in the original Odoo app.
+Spxcorp Limited's Odoo 19 Enterprise add-ons for ACS. The first build adds a native **My Work** kanban with shortcuts into Time Off, Recruitment and Inventory. Each card counts the current user's accessible records in the current company (including shared recruitment applications) and opens the same selection in the original Odoo app.
 
 The [ACS functional scope and acceptance checklist](docs/acs-functional-scope.md) covers the six workstreams, their current test evidence and the remaining Odoo.sh acceptance checks.
 
@@ -20,8 +20,8 @@ Deploy the 19.0 branch through Git to Odoo.sh staging. Record the tested commit 
 
 ## Foundation walkthrough
 
-1. Install or update the ACS add-ons applicable to the database and open **ACS HR & Operations → My work**.
-2. As an employee, compare the pending leave count with My Time Off filtered to the current company and the two pending states. Approve one request as its authorised approver, then reopen My work as that employee.
+1. Install or update the ACS add-ons applicable to the database and open **ACS HR & Operations → My Work**.
+2. As an employee, compare the pending leave count with My Time Off filtered to the current company and the two pending states. Approve one request as its authorised approver, then reopen My Work as that employee.
 3. As a recruiter, open My open applications, open an applicant, then return through the breadcrumbs. Verify that a hire drops from the refreshed list.
 4. As a stores officer, compare My ready transfers with the native Transfers list. Validate one approved test transfer in Inventory and reopen the card.
 5. Repeat with a different employee, a user without recruitment or warehouse access, and another active company. Check counts against the records visible in each session.
@@ -38,19 +38,19 @@ For future modules holding original ACS business data, the release checklist inc
 
 ## Employee administration
 
-Install **ACS Employee Administration** alongside Employees. HR administrators see two additional My work cards. Contracts use the current company's native contract notice period. Probation shows active employees whose trial ends today or in the next 30 days. These are calendar views, including employees whose review has already been completed.
+Install **ACS Employee Administration** alongside Employees. HR administrators see two additional My Work cards. Contracts use the current company's native contract notice period. Probation shows active employees whose trial ends today or in the next 30 days. These are calendar views, including employees whose review has already been completed.
 
 On an employee's Payroll tab, set End of Trial Period and optionally Probation reminder on. The daily ACS job creates one native To-Do for the eligible HR Responsible on the current employee version. It clears the one-shot reminder date and keeps an open assignment aligned with changes to the owner or trial end. Completion is recorded by Odoo in the employee chatter. Native contract reminders continue through Employees.
 
 Before uninstall, export pending reminder dates with their employee version identifiers and record open activity references. Take a private database and filestore backup. Employee versions, trial dates, open native activities and their completion messages belong to Odoo. The ACS reminder dates and monitoring links are removed with this add-on. After reinstall, restore only unscheduled dates on the matching versions. For inherited open activities, use Odoo's activity editor until completion to avoid creating a second reminder.
 
-With Enterprise Appraisals installed, **ACS Employee Appraisal Acknowledgement** integrates automatically. The employee acknowledges receipt after the manager shares the feedback and completes the native review. My work opens pending personal acknowledgements or the HR completion list. Reopening or changing the published assessment clears the current acknowledgement. The employee-authored receipt stays in the native appraisal chatter. Before removing the bridge, export the acknowledgement columns and keep a private database backup for exact restoration. The Enterprise integration tests use an isolated licensed test database and the tag /acs_employee_appraisal.
+With Enterprise Appraisals installed, **ACS Employee Appraisal Acknowledgement** integrates automatically. The employee acknowledges receipt after the manager shares the feedback and completes the native review. My Work opens pending personal acknowledgements or the HR completion list. Reopening or changing the published assessment clears the current acknowledgement. The employee-authored receipt stays in the native appraisal chatter. Before removing the bridge, export the acknowledgement columns and keep a private database backup for exact restoration. The Enterprise integration tests use an isolated licensed test database and the tag /acs_employee_appraisal.
 
 ### HR & Employees navigation
 
 On an existing database upgrade ACS HR & Operations first, followed by ACS Employee Administration and ACS Time Off. The optional integrations add their own entries under **HR & Employees**. Employees can open **My profile**, **Staff directory**, **Time Off → My balance and time off**, **My requests** and **My allocations**. HR officers see **Employee records**. Assigned leave approvers and Time Off officers use **Time Off Management → Review requests**. Time Off administrators have access to types, accrual plans and balance reporting.
 
-**My work** also offers **My profile**, **My time off** and, for authorised roles, **Review time off**. The personal dashboard opens Odoo's balance and calendar, where **New** starts a request. The numbered pending card continues to show the employee's own requests awaiting a decision. Approvals, balances and changes of status use the standard Time Off actions. These navigation changes add no business records or export requirements.
+Open **HR & Employees → Time Off → My balance and time off** for Odoo's personal balance and calendar. Select **New** to start a request. Use **My Work** for the dashboard cards. The numbered pending card continues to show the employee's own requests awaiting a decision. Approvals, balances and changes of status use the standard Time Off actions. These navigation changes add no business records or export requirements.
 
 ## Vacancy approval
 
@@ -84,9 +84,9 @@ ACS is the staff entry point for the six agreed areas. The build checklist requi
 
 ### Panel interviews
 
-Upgrade ACS Vacancy Approval, then start in **ACS HR & Operations → My work**. Recruitment officers open **Confirmed shortlist**, select the applicant and choose **Shortlist Review → Schedule panel interview**. Enter the date, duration, location, panel and ACS-approved maximum points per criterion. Odoo creates a private Calendar meeting and a separate scorecard for each panellist. Use the native meeting to reschedule or cancel the interview.
+Upgrade ACS Vacancy Approval, then start in **ACS HR & Operations → My Work**. Recruitment officers open **Confirmed shortlist**, select the applicant and choose **Shortlist Review → Schedule panel interview**. Enter the date, duration, location, panel and ACS-approved maximum points per criterion. Odoo creates a private Calendar meeting and a separate scorecard for each panellist. Use the native meeting to reschedule or cancel the interview.
 
-Panellists open **My pending scorecards** from My work. Each approved selection criterion requires a score and a comment. Zero and decimal scores are supported. Submitted scorecards retain the author, marks, comments and submission time. Recruitment officers outside the panel can read completed assessments. An officer who is also a panellist has access only to their own scorecard for that meeting.
+Panellists open **My pending scorecards** from My Work. Each approved selection criterion requires a score and a comment. Zero and decimal scores are supported. Submitted scorecards retain the author, marks, comments and submission time. Recruitment officers outside the panel can read completed assessments. An officer who is also a panellist has access only to their own scorecard for that meeting.
 
 The **Recruitment** menu inside ACS also opens vacancy requests, applications, the confirmed shortlist, personal scorecard history and submitted assessments, according to the user's role. Use **Submitted scorecards** on a meeting for its specific submissions.
 

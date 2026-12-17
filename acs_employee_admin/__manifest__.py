@@ -1,6 +1,6 @@
 {
     "name": "ACS Employee Administration",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.1.1",
     "summary": "Contract and probation follow-up in the native Employees app",
     "author": "Spxcorp Limited",
     "license": "Other proprietary",
