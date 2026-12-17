@@ -17,7 +17,7 @@ def expect(value, message):
 
 def check_leave(env):
     expect("TEST ONLY" in env.company.name, "Select the staging test company.")
-    env = env(context=dict(env.context, tracking_disable=True, no_reset_password=True,
+    env = env(context=dict(env.context, allowed_company_ids=[env.company.id], tracking_disable=True, no_reset_password=True,
                            mail_create_nosubscribe=True, mail_notify_force_send=False))
     suffix = uuid4().hex
     users = []
@@ -60,7 +60,8 @@ def check_leave(env):
 
             def balance(planned, approved, available):
                 rows = kind.with_user(staff).get_allocation_data_request(fields.Date.to_string(day), False)
-                values = next(row[1] for row in rows if row[3] == kind.id)
+                values = next((row[1] for row in rows if row[3] == kind.id), None)
+                expect(values, "The employee balance dashboard did not return the test allocation.")
                 keys = ("max_leaves", "leaves_requested", "leaves_approved", "virtual_remaining_leaves")
                 expect(tuple(values[k] for k in keys) == (5, planned, approved, available),
                        "The employee's allocation or available balance did not reconcile.")
