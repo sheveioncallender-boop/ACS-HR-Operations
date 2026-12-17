@@ -19,7 +19,7 @@
         </field>
     </record>
     <record id="action_acs_my_work" model="ir.actions.act_window">
-        <field name="name">My Work</field>
+        <field name="name">Overview</field>
         <field name="res_model">acs.work.queue</field>
         <field name="view_mode">kanban</field>
         <field name="view_id" ref="view_acs_work_queue_kanban"/>
@@ -29,7 +29,7 @@
     </record>
     <menuitem id="menu_acs_root" name="ACS HR &amp; Operations" sequence="80"
               groups="base.group_user" web_icon="acs_hr_operations,static/description/icon.png"/>
-    <menuitem id="menu_acs_my_work" name="My Work" parent="menu_acs_root"
+    <menuitem id="menu_acs_my_work" name="Overview" parent="menu_acs_root"
               action="action_acs_my_work" sequence="10" groups="base.group_user"/>
     <menuitem id="menu_acs_hr" name="HR &amp; Employees" parent="menu_acs_root"
               groups="base.group_user" sequence="20"/>
