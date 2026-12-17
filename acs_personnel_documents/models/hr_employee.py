@@ -42,7 +42,7 @@ class HrEmployee(models.Model):
                 "type": "folder", "name": "Restricted Personnel", "folder_id": parent.id,
                 "owner_id": self.env.uid, "company_id": self.company_id.id,
                 "access_internal": "none", "access_via_link": "none",
-                "access_ids": [Command.clear()],
+                "access_ids": [],
             })
             # Only the fresh, empty folder may have its inherited grants cleared.
             if folder.access_ids:
