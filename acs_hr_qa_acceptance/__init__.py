@@ -47,8 +47,17 @@ def check_documents(env):
             })
             denied(lambda: employee.with_user(staff).action_acs_prepare_personnel_folder(),
                    "The employee could run HR folder setup.")
+            employee.action_open_documents()
+            parent = employee.hr_employee_folder_id
+            require(parent and parent.folder_id, "The synthetic employee needs its own native folder.")
+            # The HR role does not by itself grant access to an employee's native folder.
+            # Assign this new fixture folder to the fixture owner, as a Documents administrator would.
+            parent.owner_id = owner
             hr_employee = employee.with_user(owner)
-            hr_employee.action_acs_prepare_personnel_folder()
+            try:
+                hr_employee.action_acs_prepare_personnel_folder()
+            except AccessError as exc:
+                raise UserError("ACS Documents QA: setup from the named native folder owner: " + str(exc)) from exc
             folder = hr_employee.acs_personnel_folder_id
             require(folder and folder.folder_id == employee.hr_employee_folder_id, "Wrong parent folder.")
             require(folder.owner_id == owner and folder.access_internal == folder.access_via_link == "none",
